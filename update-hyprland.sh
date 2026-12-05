@@ -23,7 +23,7 @@
 #   ./update-hyprland.sh --skip aquamarine --install
 #   ./update-hyprland.sh --with-deps --dry-run
 #   ./update-hyprland.sh --fetch-latest --via-helper   # use dry-run-build.sh for a summary-only run
-#   ./update-hyprland.sh --force-update --install      # override pinned versions (equivalent to FORCE=1)
+#   ./update-hyprland.sh --force-update --install      # refresh version pins (non-version pins are never overridden)
 #   ./update-hyprland.sh --package-cleanup --install   # purge Debian Hyprland packages before building
 #   ./update-hyprland.sh --mode source --install       # switch to source mode and install (default)
 #   ./update-hyprland.sh --mode debian --install       # switch to Debian package mode and install
@@ -696,7 +696,7 @@ Options:
       --dry-run         Compile only; do not install
       --install         Compile and install
       --fetch-latest    Fetch latest releases from GitHub
-      --force-update    Override pinned values in hypr-tags.env (equivalent to FORCE=1)
+      --force-update    Accepted for compatibility; non-version pins are never overridden
       --restore         Restore most recent hypr-tags.env backup
       --only LIST       Comma-separated subset to build (e.g., hyprland,hyprutils)
       --skip LIST       Comma-separated modules to skip
@@ -946,22 +946,30 @@ declare -A repos=(
     # pinned/auto rules as the rest of the stack instead of being forced to main.
     # Forcing them here silently discarded the pins in hypr-tags.env.
 
-    # Build a list of changes (old -> new) according to override rules
+    # Build a list of changes (old -> new) according to override rules.
+    # A value is refreshable when it is unset, set to auto/latest, or a release version
+    # (vX.Y.Z, or a bare X.Y). Anything else - a branch name such as `main`, or a codename
+    # such as `hyprtavern` - is a deliberate pin to a moving target and is never replaced
+    # by a release tag, not even with --force-update. Those pins are reported separately so
+    # the choice stays visible (matches refresh-hypr-tags.sh).
+    local version_like_re='^v?[0-9]+(\.[0-9]+)+'
+    local -a pinned_notices=()
     changes=()
     for k in "${!tags[@]}"; do
         old="${existing[$k]:-}"
         new="${tags[$k]}"
-        if [[ $FORCE_UPDATE -eq 1 ]]; then
-            # Force override regardless of current value (matches FORCE=1 behavior in refresh-hypr-tags.sh)
-            map[$k]="$new"
-            [[ "$old" != "$new" ]] && changes+=("$k|$old|$new")
-        else
-            # Only override if pinned value is 'auto' or 'latest' (or unset)
-            if [[ "$old" =~ ^(auto|latest)$ ]] || [[ -z "$old" ]]; then
-                map[$k]="$new"
-                [[ "$old" != "$new" ]] && changes+=("$k|$old|$new")
+        if [[ -n "$old" && ! "$old" =~ ^(auto|latest)$ && ! "$old" =~ $version_like_re ]]; then
+            # Non-version pin (branch name or codename): never overwrite, even with FORCE.
+            if [[ "$old" != "$new" ]]; then
+                pinned_notices+=("$k|$old|$new")
+                echo "[NOTICE] $k pinned to '$old'; upstream release $new available" | tee -a "$SUMMARY_LOG"
+            else
+                echo "[SKIP] $k pinned ($old), not overriding" | tee -a "$SUMMARY_LOG"
             fi
+            continue
         fi
+        map[$k]="$new"
+        [[ "$old" != "$new" ]] && changes+=("$k|$old|$new")
     done
 
     # Interactive confirmation before writing, if we have a TTY
@@ -997,6 +1005,15 @@ declare -A repos=(
     } >"$TAGS_FILE"
 
     echo "[INFO] Refreshed tags written to $TAGS_FILE" | tee -a "$SUMMARY_LOG"
+
+    printf "\n%sNotice: Update available in pinned releases%s\n" "$BOLD" "$RESET"
+    if [[ ${#pinned_notices[@]} -gt 0 ]]; then
+        printf "%s\n" "${pinned_notices[@]}" | sort | while IFS='|' read -r _k _o _n; do
+            printf "%s: %s -> %s\n" "$_k" "$_o" "$_n"
+        done
+    else
+        printf "(none)\n"
+    fi
 }
 
 export_tags() {

@@ -37,8 +37,12 @@ Usage:
   ./refresh-hypr-tags.sh --get-lastest
 
 Notes:
-  - By default, only updates keys set to auto/latest (or unset).
-  - Use FORCE=1 or --force-update to override pinned values.
+  - Refreshes version-style values (vX.Y.Z, or a bare X.Y such as 1.50) and keys set to
+    auto/latest (or unset) to the latest upstream release.
+  - Non-version pins (e.g. `main`, `hyprtavern`) are never overwritten, not even with
+    FORCE=1; when a newer release exists they are listed under
+    "Notice: Update available in pinned releases".
+  - FORCE=1 / --force-update is accepted for compatibility but no longer overrides pins.
 EOF
 }
 
@@ -223,8 +227,16 @@ while IFS='=' read -r k v; do
   cur[$k]="$v"
 done < "$TAGS_FILE"
 
-# Fetch latest, but only update keys set to 'auto' or 'latest' unless forced
+# A value is refreshable when it is unset, set to auto/latest, or a release version
+# (vX.Y.Z, or a bare X.Y like wayland-protocols' 1.50). Anything else - a branch name
+# such as `main`, or a codename such as `hyprtavern` - is a deliberate pin to a moving
+# target and is never replaced by a release tag, not even with FORCE.
+version_like_re='^v?[0-9]+(\.[0-9]+)+'
+
+# Fetch latest. Version-style and auto/latest entries are updated; non-version pins are
+# left untouched and reported separately after the run.
 changes=()
+pinned_notices=()
 for key in "${!repos[@]}"; do
   repo="${repos[$key]}"
   tag=""
@@ -277,15 +289,23 @@ for key in "${!repos[@]}"; do
     continue
   fi
   existing="${cur[$key]:-}"
-  if [[ $FORCE -eq 1 ]] || [[ "$existing" =~ ^(auto|latest)$ ]] || [[ -z "$existing" ]]; then
-    cur[$key]="$tag"
+
+  if [[ -n "$existing" && ! "$existing" =~ ^(auto|latest)$ && ! "$existing" =~ $version_like_re ]]; then
+    # Non-version pin (branch name or codename): never overwrite, even with FORCE.
     if [[ "$existing" != "$tag" ]]; then
-      changes+=("$key|$existing|$tag")
+      pinned_notices+=("$key|$existing|$tag")
+      echo "[NOTICE] $key pinned to '$existing'; upstream release $tag available" | tee -a "$SUMMARY_LOG"
+    else
+      echo "[SKIP] $key pinned ($existing), not overriding" | tee -a "$SUMMARY_LOG"
     fi
-    echo "[OK] $key := $tag" | tee -a "$SUMMARY_LOG"
-  else
-    echo "[SKIP] $key pinned ($existing), not overriding" | tee -a "$SUMMARY_LOG"
+    continue
   fi
+
+  cur[$key]="$tag"
+  if [[ "$existing" != "$tag" ]]; then
+    changes+=("$key|$existing|$tag")
+  fi
+  echo "[OK] $key := $tag" | tee -a "$SUMMARY_LOG"
 done
 
 # Show change summary and prompt before writing (interactive only)
@@ -340,6 +360,15 @@ if [[ ${#changes[@]} -gt 0 ]]; then
   printf "%s\n" "${changes[@]}" | sort | while IFS='|' read -r k o n; do
     format_change_line "$k" "$o" "$n"
     printf "\n"
+  done
+else
+  printf "(none)\n"
+fi
+
+printf "\n%sNotice: Update available in pinned releases%s\n" "$BOLD" "$RESET"
+if [[ ${#pinned_notices[@]} -gt 0 ]]; then
+  printf "%s\n" "${pinned_notices[@]}" | sort | while IFS='|' read -r k o n; do
+    printf "%s: %s -> %s\n" "$k" "$o" "$n"
   done
 else
   printf "(none)\n"

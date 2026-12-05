@@ -1,6 +1,30 @@
 ## CHANGELOG
 
 
+## Dec 2026
+
+- Fixed:
+    - hyprlock failed to build against hyprgraphics v0.8.0
+        - `hyprgraphics` v0.8.0 added `Hyprgraphics::CImage`, which collides with hyprlock's
+        - widget `class CImage` because `src/defines.hpp` imported the whole namespace with
+        - `using namespace Hyprgraphics;`, so `Image.cpp` stopped with
+        - `reference to 'CImage' is ambiguous` and the `hyprlock` target failed to build
+        - the fix is upstream commit `5a8cc099` ("defines: remove using namespace Hyprgraphcs"),
+        - which drops the namespace import and fully qualifies the `Hyprgraphics::` types
+        - that commit is only on upstream `main`; the newest release (v0.9.7) still clashes,
+        - so `hypr-tags.env` now sets `HYPRLOCK_TAG=main` to build a working hyprlock
+
+- Updated:
+    - `refresh-hypr-tags.sh` and `update-hyprland.sh` no longer overwrite non-version pins
+        - version-style values (`vX.Y.Z`, or a bare `X.Y` such as wayland-protocols' `1.50`)
+        - and keys set to `auto`/`latest` (or unset) are still refreshed to the latest release
+        - non-version pins such as `HYPRWIRE_TAG=main`, `HYPRLOCK_TAG=main` and
+        - `HYPRWIRE_PROTOCOLS_TAG=hyprtavern` are now left untouched even with
+        - `FORCE=1`/`--force-update`, and any newer upstream release is printed separately
+        - under "Notice: Update available in pinned releases"
+        - `update-hyprland.sh`'s `fetch_latest_tags()` (used by `--fetch-latest` and the
+        - automatic refresh during `--install`) shares the same rule and notice
+
 ## Nov 2026
 
 - Removed:
