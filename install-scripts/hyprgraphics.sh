@@ -94,6 +94,10 @@ fi
 printf "${INFO} Installing ${YELLOW}hyprgraphics $tag${RESET} ...\n"
 if git clone --recursive -b $tag https://github.com/hyprwm/hyprgraphics.git "$SRC_DIR"; then
     cd "$SRC_DIR" || exit 1
+    # Compatibility shim for libstdc++ lacking C++23 std::vector::append_range
+    if [ -f src/image/Image.cpp ]; then
+        sed -i 's/result\.append_range(data);/result.insert(result.end(), data.begin(), data.end());/g' src/image/Image.cpp
+    fi
     BUILD_DIR="$BUILD_ROOT/hyprgraphics"
     rm -rf "$BUILD_DIR" && mkdir -p "$BUILD_DIR"
     cmake --no-warn-unused-cli -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_INSTALL_PREFIX:PATH=/usr/local -S . -B "$BUILD_DIR"

@@ -4,6 +4,14 @@
 ## Dec 2026
 
 - Fixed:
+    - hyprgraphics failed to compile on Debian Trixie (GCC 14 / libstdc++)
+        - upstream `hyprgraphics` (v0.8.0) used `result.append_range(data)` in `src/image/Image.cpp`
+        - `std::vector::append_range` is a C++23 feature not yet implemented in GCC 14's libstdc++
+        - compilation failed with `‘class std::vector<unsigned char>’ has no member named ‘append_range’`
+        - added a compatibility shim in `install-scripts/hyprgraphics.sh` to substitute
+        - `result.insert(result.end(), data.begin(), data.end())` after checkout
+        - unblocks `hyprgraphics` and downstream dependents (`hyprtoolkit`, `hyprland`, `hyprlock`, etc.)
+        - verified full stack build passes with `Build Run: SUCCESS` on Debian Trixie
     - hyprgraphics v0.8.0 failed to build due to missing `libgif-dev` dependency
         - upstream `hyprgraphics` v0.8.0 added animated GIF support and introduced
         - `find_package(GIF REQUIRED)` in its `CMakeLists.txt`
