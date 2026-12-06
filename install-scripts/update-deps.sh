@@ -24,6 +24,7 @@ Env overrides:
   SWWW_SCRIPT             Path to swww/awww script
   NWG_DOCK_SCRIPT         Path to nwg-dock-hyprland script
   QUICKSHELL_SCRIPT       Path to quickshell script
+  XDPH_SCRIPT             Path to xdph script
   CHECK_SCRIPT            Path to final check script
 EOF
 }
@@ -84,6 +85,7 @@ WAYBAR_SCRIPT="${WAYBAR_SCRIPT:-$SCRIPT_DIR/waybar.sh}"
 SWWW_SCRIPT="${SWWW_SCRIPT:-$SCRIPT_DIR/swww.sh}"
 NWG_DOCK_SCRIPT="${NWG_DOCK_SCRIPT:-$SCRIPT_DIR/nwg-dock-hyprland.sh}"
 QUICKSHELL_SCRIPT="${QUICKSHELL_SCRIPT:-$SCRIPT_DIR/quickshell.sh}"
+XDPH_SCRIPT="${XDPH_SCRIPT:-$SCRIPT_DIR/xdph.sh}"
 
 if [ -n "$DEPENDENCIES_SCRIPT" ] && [ ! -f "$DEPENDENCIES_SCRIPT" ]; then
   echo "Script not found: $DEPENDENCIES_SCRIPT"
@@ -117,6 +119,10 @@ if [ -n "$QUICKSHELL_SCRIPT" ] && [ ! -f "$QUICKSHELL_SCRIPT" ]; then
   echo "Script not found: $QUICKSHELL_SCRIPT"
   exit 1
 fi
+if [ -n "$XDPH_SCRIPT" ] && [ ! -f "$XDPH_SCRIPT" ]; then
+  echo "Script not found: $XDPH_SCRIPT"
+  exit 1
+fi
 
 is_quickshell_outdated() {
   local min_ver="0.3.1"
@@ -134,6 +140,24 @@ is_quickshell_outdated() {
   if [ "$(printf '%s\n%s\n' "$min_ver" "$ver" | sort -V | head -n1)" != "$min_ver" ]; then
     return 0
   fi
+  return 1
+}
+
+is_xdph_installed() {
+  if dpkg-query -W -f='${Status}' "xdg-desktop-portal-hyprland" 2>/dev/null | grep -qc "install ok installed"; then
+    return 0
+  fi
+  local p
+  for p in /usr/lib/xdg-desktop-portal-hyprland \
+      /usr/libexec/xdg-desktop-portal-hyprland \
+      /usr/local/libexec/xdg-desktop-portal-hyprland; do
+    if [ -x "$p" ]; then
+      for portal in /usr/share/xdg-desktop-portal/portals/hyprland.portal \
+          /usr/local/share/xdg-desktop-portal/portals/hyprland.portal; do
+        [ -f "$portal" ] && return 0
+      done
+    fi
+  done
   return 1
 }
 
@@ -160,6 +184,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
       echo "  quickshell: skipped (already >= 0.3.1 at $(command -v qs))"
     fi
   fi
+  if ! is_xdph_installed; then
+    [ -n "$XDPH_SCRIPT" ] && echo "  xdg-desktop-portal-hyprland: $XDPH_SCRIPT (not installed or missing hyprland.portal)"
+  else
+    echo "  xdg-desktop-portal-hyprland: skipped (backend and hyprland.portal present)"
+  fi
   [ -n "$CHECK_SCRIPT" ] && echo "  final check: $CHECK_SCRIPT"
   exit 0
 fi
@@ -172,6 +201,7 @@ WAYBAR_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_waybar.log"
 SWWW_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_swww.log"
 NWG_DOCK_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_nwg_dock.log"
 QUICKSHELL_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_quickshell.log"
+XDPH_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_xdph.log"
 CHECK_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_check.log"
 
 strip_ansi() {
@@ -185,6 +215,7 @@ waybar_status=0
 swww_status=0
 nwg_dock_status=0
 quickshell_status=0
+xdph_status=0
 check_status=0
 
 if [ -n "$DEPENDENCIES_SCRIPT" ]; then
@@ -262,6 +293,17 @@ if command -v qs >/dev/null 2>&1 || [ -e /usr/local/bin/qs ] || [ -e /usr/local/
   fi
 fi
 
+if ! is_xdph_installed; then
+  if [ -n "$XDPH_SCRIPT" ]; then
+    echo
+    echo "xdg-desktop-portal-hyprland not installed or missing hyprland.portal. Running xdph script: $(basename "$XDPH_SCRIPT")"
+    bash "$XDPH_SCRIPT" 2>&1 | tee "$XDPH_LOG"
+    xdph_status=${PIPESTATUS[0]}
+  fi
+else
+  echo "xdg-desktop-portal-hyprland already installed with registered portal. Skipping xdph script."
+fi
+
 if [ -n "$CHECK_SCRIPT" ]; then
   echo
   echo "Running final check: $(basename "$CHECK_SCRIPT")"
@@ -273,6 +315,7 @@ clean_dependencies_log="$(mktemp)"
 clean_packages_log="$(mktemp)"
 clean_swww_log="$(mktemp)"
 clean_nwg_dock_log="$(mktemp)"
+clean_xdph_log="$(mktemp)"
 clean_check_log="$(mktemp)"
 if [ -f "$DEPENDENCIES_LOG" ]; then
   strip_ansi < "$DEPENDENCIES_LOG" > "$clean_dependencies_log"
@@ -286,12 +329,15 @@ fi
 if [ -f "$NWG_DOCK_LOG" ]; then
   strip_ansi < "$NWG_DOCK_LOG" > "$clean_nwg_dock_log"
 fi
+if [ -f "$XDPH_LOG" ]; then
+  strip_ansi < "$XDPH_LOG" > "$clean_xdph_log"
+fi
 if [ -f "$CHECK_LOG" ]; then
   strip_ansi < "$CHECK_LOG" > "$clean_check_log"
 fi
 
-mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland)/{print $3}' | sort -u)
-mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
+mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland|.*xdph)/{print $3}' | sort -u)
+mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
 
 latest_final_log="$(ls -t "$LOG_DIR"/00_CHECK-*_installed.log 2>/dev/null | head -n 1)"
 missing_pkgs=()
@@ -305,7 +351,7 @@ if [ -n "$latest_final_log" ] && [ -f "$latest_final_log" ]; then
     | sed '/^[[:space:]]*$/d')
 fi
 
-rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_check_log"
+rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_check_log"
 
 echo
 echo "Summary"
@@ -333,6 +379,12 @@ if command -v qs >/dev/null 2>&1 || [ -e /usr/local/bin/qs ] || [ -e /usr/local/
   else
     echo "Quickshell script: ${QUICKSHELL_SCRIPT:-none} (present and >= 0.3.1)"
   fi
+fi
+if ! is_xdph_installed; then
+  echo "XDPH script: ${XDPH_SCRIPT:-none} (not installed or missing hyprland.portal)"
+  echo "XDPH exit status: $xdph_status"
+else
+  echo "XDPH script: ${XDPH_SCRIPT:-none} (backend and hyprland.portal present)"
 fi
 echo "Final check script: ${CHECK_SCRIPT:-none}"
 echo "Dependencies exit status: $dependencies_status"

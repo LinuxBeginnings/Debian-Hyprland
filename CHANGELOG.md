@@ -4,6 +4,12 @@
 ## Dec 2026
 
 - Fixed:
+    - `install-scripts/update-deps.sh` did not include `xdph.sh` in the update sequence
+        - `03-Final-Check.sh` reported `xdg-desktop-portal-hyprland` missing when updating
+        - dependencies on systems where the portal backend or descriptor was not yet built
+        - added `XDPH_SCRIPT` configuration, `is_xdph_installed` check, and automatic
+        - execution of `xdph.sh` to `install-scripts/update-deps.sh`
+        - verified dry-run and final check succeed without missing portal errors
     - hyprgraphics failed to compile on Debian Trixie (GCC 14 / libstdc++)
         - upstream `hyprgraphics` (v0.8.0) used `result.append_range(data)` in `src/image/Image.cpp`
         - `std::vector::append_range` is a C++23 feature not yet implemented in GCC 14's libstdc++
