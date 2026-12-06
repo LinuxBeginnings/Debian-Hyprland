@@ -10,6 +10,7 @@
         - systems lacking `libgif-dev` failed at CMake configuration
         - added `libgif-dev` to `install-scripts/hyprgraphics.sh` and
         - `install-scripts/00-dependencies.sh`
+        - verified full stack build passes with `Build Run: SUCCESS` on Debian Sid
     - hyprtavern failed to build when hyprwire was tested at v0.3.1
         - `HYPRWIRE_TAG` was temporarily set to `v0.3.1` in `hypr-tags.env`, causing `hyprwire`
         - v0.3.1 to be installed to `/usr/local`
