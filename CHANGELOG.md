@@ -4,6 +4,15 @@
 ## Dec 2026
 
 - Fixed:
+    - hyprtavern failed to build when hyprwire was tested at v0.3.1
+        - `HYPRWIRE_TAG` was temporarily set to `v0.3.1` in `hypr-tags.env`, causing `hyprwire`
+        - v0.3.1 to be installed to `/usr/local`
+        - `hyprtavern` requires newer APIs introduced after v0.3.1 (`bindProtocolAsync`,
+        - `setDisconnectHandler`, `setProtocolFilter`, `setNewClientHandler`, and
+        - `getPeerCredentials`), failing compilation across multiple source files
+        - restored `HYPRWIRE_TAG=main` in `hypr-tags.env` and rebuilt `hyprwire`,
+        - `hyprwire-protocols` (`hyprtavern` branch), and `hyprtavern` successfully
+        - verified full stack build passes with `Build Run: SUCCESS`
     - hyprlock failed to build against hyprgraphics v0.8.0
         - `hyprgraphics` v0.8.0 added `Hyprgraphics::CImage`, which collides with hyprlock's
         - widget `class CImage` because `src/defines.hpp` imported the whole namespace with
