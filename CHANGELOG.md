@@ -4,6 +4,12 @@
 ## Dec 2026
 
 - Fixed:
+    - hyprgraphics v0.8.0 failed to build due to missing `libgif-dev` dependency
+        - upstream `hyprgraphics` v0.8.0 added animated GIF support and introduced
+        - `find_package(GIF REQUIRED)` in its `CMakeLists.txt`
+        - systems lacking `libgif-dev` failed at CMake configuration
+        - added `libgif-dev` to `install-scripts/hyprgraphics.sh` and
+        - `install-scripts/00-dependencies.sh`
     - hyprtavern failed to build when hyprwire was tested at v0.3.1
         - `HYPRWIRE_TAG` was temporarily set to `v0.3.1` in `hypr-tags.env`, causing `hyprwire`
         - v0.3.1 to be installed to `/usr/local`

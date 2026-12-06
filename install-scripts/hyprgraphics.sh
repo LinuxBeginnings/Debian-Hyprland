@@ -13,6 +13,7 @@ hyprgraphics=(
     libmagic-dev
     libjpeg-dev
     libwebp-dev
+    libgif-dev
 )
 
 #specific branch or release
