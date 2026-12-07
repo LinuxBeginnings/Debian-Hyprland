@@ -3,7 +3,22 @@
 
 ## Dec 2026
 
+- Added:
+    - build script and integration for `hypriv` v0.1.0 (Wayland image viewer)
+        - added `install-scripts/hypriv.sh` supporting source build via CMake and `--dry-run`
+        - added `libexiv2-dev` dependency to `install-scripts/hypriv.sh` and
+        - `install-scripts/00-dependencies.sh`
+        - registered `HYPRIV_TAG=v0.1.0` in `hypr-tags.env`, `update-hyprland.sh`,
+        - `refresh-hypr-tags.sh`, `install.sh`, and `uninstall.sh`
+    - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
+
 - Fixed:
+    - hypriv v0.1.0 failed to compile against hyprutils v0.14.4
+        - `hypriv` v0.1.0 uses `CArgumentParser::registerPositionalArgs` and `getPositionalArgs`,
+        - which were added to upstream `hyprutils` after the v0.14.4 release
+        - compilation failed with `class CArgumentParser has no member named 'registerPositionalArgs'`
+        - set `HYPRUTILS_TAG=main` in `hypr-tags.env` to build `hyprutils` from `main`
+        - verified full stack build succeeds with all modules `INSTALLED` and `Build Run: SUCCESS`
     - `install-scripts/update-deps.sh` did not include `xdph.sh` in the update sequence
         - `03-Final-Check.sh` reported `xdg-desktop-portal-hyprland` missing when updating
         - dependencies on systems where the portal backend or descriptor was not yet built

@@ -1406,6 +1406,8 @@ else
     execute_script "hyprlauncher.sh"
     sleep 1
     execute_script "hyprsysteminfo.sh"
+    sleep 1
+    execute_script "hypriv.sh"
 
     # Ensure /usr/local/lib is in the dynamic linker search path.
     # Many Hypr* components install shared libraries into /usr/local/lib; without this,

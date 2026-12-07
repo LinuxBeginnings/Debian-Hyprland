@@ -132,6 +132,7 @@ hyprland_dep=(
     libcanberra-dev # Needed for the Hyprland v0.57+ bell backend (Canberra.cpp)
     libdrm2
     libeis-dev
+    libexiv2-dev
     libgif-dev
     libjpeg-dev
     libjxl-dev

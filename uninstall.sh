@@ -351,6 +351,7 @@ remove_source_builds() {
         /usr/local/bin/hyprpolkitagent
         /usr/local/bin/hyprshutdown
         /usr/local/bin/hyprsunset
+        /usr/local/bin/hypriv
         /usr/local/bin/ags
         /usr/local/bin/rofi
         /usr/local/bin/wallust

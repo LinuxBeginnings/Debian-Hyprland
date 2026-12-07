@@ -144,7 +144,7 @@ is_quickshell_outdated() {
 }
 
 is_xdph_installed() {
-  if dpkg-query -W -f='${Status}' "xdg-desktop-portal-hyprland" 2>/dev/null | grep -qc "install ok installed"; then
+  if dpkg-query -W -f='${Status}' "xdg-desktop-portal-hyprland" 2>/dev/null | has_match "install ok installed"; then
     return 0
   fi
   local p

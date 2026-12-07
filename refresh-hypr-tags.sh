@@ -217,6 +217,7 @@ declare -A repos=(
   [HYPRSUNSET_TAG]="hyprwm/hyprsunset"
   [HYPRLAUNCHER_TAG]="hyprwm/hyprlauncher"
   [HYPRSYSTEMINFO_TAG]="hyprwm/hyprsysteminfo"
+  [HYPRIV_TAG]="hyprwm/hypriv"
   [XDPH_TAG]="hyprwm/xdg-desktop-portal-hyprland"
 )
 

@@ -657,6 +657,7 @@ DEFAULT_MODULES=(
     hyprsunset
     hyprlauncher
     hyprsysteminfo
+    hypriv
 )
 
 WITH_DEPS=0
@@ -796,6 +797,7 @@ set_tags_from_args() {
         HYPRSUNSET | hyprsunset) key=HYPRSUNSET_TAG ;;
         HYPRLAUNCHER | hyprlauncher) key=HYPRLAUNCHER_TAG ;;
         HYPRSYSTEMINFO | hyprsysteminfo) key=HYPRSYSTEMINFO_TAG ;;
+        HYPRIV | hypriv) key=HYPRIV_TAG ;;
         esac
         map[$key]="$val"
     done
@@ -909,6 +911,7 @@ declare -A repos=(
         [HYPRSUNSET_TAG]="hyprwm/hyprsunset"
         [HYPRLAUNCHER_TAG]="hyprwm/hyprlauncher"
         [HYPRSYSTEMINFO_TAG]="hyprwm/hyprsysteminfo"
+        [HYPRIV_TAG]="hyprwm/hypriv"
         [XDPH_TAG]="hyprwm/xdg-desktop-portal-hyprland"
     )
 
