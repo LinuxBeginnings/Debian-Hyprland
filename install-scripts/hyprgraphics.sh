@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprgraphics #
+# Component: hyprgraphics
+# Function: Intermediate 2D graphics, color space conversion, font handling, and image decoding utility library
+# GitHub: https://github.com/hyprwm/hyprgraphics
+# Depends on: hyprutils, libcairo2-dev, libmagic-dev, libjpeg-dev, libwebp-dev, libgif-dev, libspng-dev, libjxl-dev, libpango1.0-dev
+# Dependency of: hyprland, hyprlock, hyprpaper, hyprpolkitagent, hyprtoolkit, hypriv
 
 hyprgraphics=(
     libmagic-dev

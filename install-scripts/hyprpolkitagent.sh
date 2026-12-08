@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprpolkitagent #
+# Component: hyprpolkitagent
+# Function: Polkit authentication agent built natively for Hyprland using Hyprtoolkit
+# GitHub: https://github.com/hyprwm/hyprpolkitagent
+# Depends on: hyprgraphics, hyprlang, hyprtoolkit, hyprutils, hyprwayland-scanner, libsdbus-c++-dev, libdrm-dev, libpixman-1-dev, libpolkit-agent-1-dev, libpolkit-qt6-1-dev, mate-polkit
+# Dependency of: GUI privilege elevation (sudo/pkexec) in Hyprland sessions
 
 # Build-time dependencies for hyprpolkitagent
 polkitagent=(

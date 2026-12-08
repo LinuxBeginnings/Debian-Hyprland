@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyplang #
+# Component: hyprlang
+# Function: Implementation and parser library for the official Hyprland configuration language
+# GitHub: https://github.com/hyprwm/hyprlang
+# Depends on: hyprutils, cmake, pkgconf, build-essential
+# Dependency of: hyprcursor, hypridle, hyprland, hyprlock, hyprpaper, hyprpolkitagent, hyprsunset, hyprtoolkit
 
 
 #specific branch or release

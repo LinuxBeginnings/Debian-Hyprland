@@ -798,6 +798,7 @@ remove_source_hyprland_artifacts() {
         "/usr/local/bin/hyprctl"
         "/usr/local/bin/hyprpm"
         "/usr/local/bin/hyprpaper"
+        "/usr/local/bin/hyprtoolkit-lua"
         "/usr/local/share/wayland-sessions/hyprland.desktop"
         "/usr/local/share/wayland-sessions/hyprland-uwsm.desktop"
         "/usr/local/lib/pkgconfig/hyprtoolkit.pc"
@@ -819,10 +820,12 @@ remove_source_hyprland_artifacts() {
         echo "${INFO} Removing development files from /usr/local..." | tee -a "$LOG"
         sudo rm -rf /usr/local/include/hyprland* 2>/dev/null || true
         sudo rm -rf /usr/local/include/hyprtoolkit* 2>/dev/null || true
+        sudo rm -rf /usr/local/include/hyprtoolkit-lua* 2>/dev/null || true
         sudo rm -rf /usr/local/lib/libhypr* 2>/dev/null || true
         sudo rm -rf /usr/local/lib/libaquamarine* 2>/dev/null || true
         sudo rm -rf /usr/local/lib/libypr* 2>/dev/null || true
         sudo rm -rf /usr/local/lib/cmake/hyprtoolkit 2>/dev/null || true
+        sudo rm -rf /usr/local/lib/lua/*/hyprtoolkit.so 2>/dev/null || true
     fi
 
     # Drop the matching pkg-config metadata unconditionally. Leaving it behind
@@ -837,6 +840,7 @@ remove_source_hyprland_artifacts() {
         /usr/local/lib/pkgconfig/aquamarine.pc \
         /usr/local/lib/pkgconfig/hyprgraphics.pc \
         /usr/local/lib/pkgconfig/hyprtoolkit.pc \
+        /usr/local/lib/pkgconfig/hyprtoolkit-lua.pc \
         /usr/local/lib/pkgconfig/hyprwire.pc \
         /usr/local/lib/pkgconfig/hyprwire-scanner.pc \
         /usr/local/lib/pkgconfig/hyprwire-protocols.pc \
@@ -1361,6 +1365,8 @@ else
     execute_script "hyprland-qt-support.sh"
     sleep 1
     execute_script "hyprtoolkit.sh"
+    sleep 1
+    execute_script "hyprtoolkit-lua.sh"
     sleep 1
     execute_script "hyprland-guiutils.sh"
     sleep 1

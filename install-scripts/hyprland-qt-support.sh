@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hypland-qt-support #
+# Component: hyprland-qt-support
+# Function: Qt6 QML style provider and integration plugins for applications on Hyprland
+# GitHub: https://github.com/hyprwm/hyprland-qt-support
+# Depends on: qt6-base-dev, qt6-wayland, qt6-declarative-dev, qml6-module-qtcore, qml6-module-qtquick-layouts, qt6-tools-dev, qt6-charts-dev
+# Dependency of: Desktop Qt6 application theming and integration
 
 qt_support=(
     qt6-base-dev

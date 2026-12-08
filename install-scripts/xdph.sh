@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # XDG-Desktop-Portals for hyprland #
+# Component: xdph (xdg-desktop-portal-hyprland)
+# Function: XDG Desktop Portal backend for Hyprland providing screen sharing and global shortcuts
+# GitHub: https://github.com/hyprwm/xdg-desktop-portal-hyprland
+# Depends on: hyprland-protocols, hyprlang, hyprutils, hyprwayland-scanner, libdrm-dev, libpipewire-0.3-dev, libspa-0.2-dev, libsdbus-c++-dev, libwayland-client0, xdg-desktop-portal-gtk, wayland-protocols
+# Dependency of: WebRTC screen sharing, screencasting, and portal dialogs in Hyprland
 
 xdg=(
   libdrm-dev

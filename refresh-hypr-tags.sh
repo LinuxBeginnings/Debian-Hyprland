@@ -198,6 +198,7 @@ declare -A repos=(
   [HYPRGRAPHICS_TAG]="hyprwm/hyprgraphics"
   [HYPRCURSOR_TAG]="hyprwm/hyprcursor"
   [HYPRTOOLKIT_TAG]="hyprwm/hyprtoolkit"
+  [HYPRTOOLKIT_LUA_TAG]="hyprwm/hyprtoolkit-lua"
   [HYPRWAYLAND_SCANNER_TAG]="hyprwm/hyprwayland-scanner"
   [HYPRLAND_PROTOCOLS_TAG]="hyprwm/hyprland-protocols"
   [HYPRLAND_QT_SUPPORT_TAG]="hyprwm/hyprland-qt-support"

@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprpwcenter #
+# Component: hyprpwcenter
+# Function: PipeWire audio control center and mixer GUI built with Hyprtoolkit
+# GitHub: https://github.com/hyprwm/hyprpwcenter
+# Depends on: hyprtoolkit, hyprutils, libpipewire-0.3-dev
+# Dependency of: Audio device configuration and routing in Hyprland
 
 #specific branch or release (fallback)
 tag_default="auto"

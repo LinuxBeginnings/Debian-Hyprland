@@ -136,6 +136,8 @@ hyprland_dep=(
     libgif-dev
     libjpeg-dev
     libjxl-dev
+    liblua5.5-dev
+    lua5.5
     libmagic-dev
     libmuparser-dev
     libpixman-1-dev

@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprpicker #
+# Component: hyprpicker
+# Function: Wayland screen color picker utility with preview magnifier and clipboard integration
+# GitHub: https://github.com/hyprwm/hyprpicker
+# Depends on: hyprutils, hyprwayland-scanner, libwayland-dev, libcairo2-dev, libpango1.0-dev, libxkbcommon-dev
+# Dependency of: Color picking tools and keybinds
 
 #specific branch or release (fallback)
 tag_default="auto"

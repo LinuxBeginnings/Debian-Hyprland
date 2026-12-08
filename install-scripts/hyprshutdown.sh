@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprshutdown #
+# Component: hyprshutdown
+# Function: Clean session shutdown, logout, suspend, and reboot utility for Hyprland
+# GitHub: https://github.com/hyprwm/hyprshutdown
+# Depends on: hyprutils, cmake, pkgconf
+# Dependency of: Clean session logout and power management menus
 
 #specific branch or release (fallback)
 tag_default="auto"

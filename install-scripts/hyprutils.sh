@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprutils #
+# Component: hyprutils
+# Function: Core utility library providing shared types, math, strings, memory wrappers, and CLI argument parsers
+# GitHub: https://github.com/hyprwm/hyprutils
+# Depends on: cmake, pkgconf, build-essential
+# Dependency of: aquamarine, hyprcursor, hyprgraphics, hypridle, hyprland, hyprlang, hyprlauncher, hyprlock, hyprpaper, hyprpicker, hyprpolkitagent, hyprpwcenter, hyprshutdown, hyprsunset, hyprsysteminfo, hyprtavern, hyprtoolkit, hyprwire, hypriv, xdph
 
 #specific branch or release
 tag="v0.11.0"

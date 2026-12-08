@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprwayland-scanner #
+# Component: hyprwayland-scanner
+# Function: Custom tool and library generating C++ Wayland protocol headers and glue code
+# GitHub: https://github.com/hyprwm/hyprwayland-scanner
+# Depends on: libpugixml-dev, libwayland-dev, libwayland-bin, libexpat1-dev, libffi-dev, wayland-scanner (>= 1.25.0)
+# Dependency of: aquamarine, hyprgraphics, hypridle, hyprland, hyprlock, hyprpaper, hyprpicker, hyprpolkitagent, hyprsunset, hyprtavern, xdph
 
 scan_depend=(
     libpugixml-dev

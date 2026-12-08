@@ -48,6 +48,7 @@ uninstall=(
   libhyprcursor0
   hyprwayland-scanner
   hyprtoolkit
+  hyprtoolkit-lua
   hyprwire
   hyprwire-protocols
   libhyprwire-dev

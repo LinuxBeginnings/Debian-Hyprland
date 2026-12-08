@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprpaper (build from source)
+# Component: hyprpaper
+# Function: Fast wallpaper utility with multi-monitor support and runtime IPC socket control
+# GitHub: https://github.com/hyprwm/hyprpaper
+# Depends on: hyprgraphics, hyprland-protocols, hyprlang, hyprtoolkit, hyprutils, hyprwayland-scanner, hyprwire, wayland-protocols-src, libwayland-dev, libxkbcommon-dev, libpixman-1-dev, libdrm-dev, libmagic-dev
+# Dependency of: Desktop wallpaper daemon in Hyprland sessions
 
 #specific branch or release (fallback)
 tag_default="v0.8.4"

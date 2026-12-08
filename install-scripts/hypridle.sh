@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hypidle #
+# Component: hypridle
+# Function: Wayland-native idle listener daemon monitoring activity and triggering screen timeouts, lock, and suspend
+# GitHub: https://github.com/hyprwm/hypridle
+# Depends on: hyprlang, hyprutils, hyprwayland-scanner, libsdbus-c++-dev, libwayland-dev
+# Dependency of: Hyprland desktop session idle/power management
 
 idle=(
     libsdbus-c++-dev

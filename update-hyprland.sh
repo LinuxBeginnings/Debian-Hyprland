@@ -516,6 +516,9 @@ remove_source_hypr_artifacts() {
         /usr/local/include/hyprland
         /usr/local/include/hyprtoolkit
         /usr/local/include/hyprtoolkit/*
+        /usr/local/include/hyprtoolkit-lua
+        /usr/local/include/hyprtoolkit-lua/*
+        /usr/local/bin/hyprtoolkit-lua
         /usr/local/lib/cmake/hyprtoolkit
     )
     # pkg-config metadata must be removed together with the libraries: /usr/local/lib/pkgconfig
@@ -528,6 +531,7 @@ remove_source_hypr_artifacts() {
         /usr/local/lib/pkgconfig/aquamarine.pc
         /usr/local/lib/pkgconfig/hyprgraphics.pc
         /usr/local/lib/pkgconfig/hyprtoolkit.pc
+        /usr/local/lib/pkgconfig/hyprtoolkit-lua.pc
         /usr/local/lib/pkgconfig/hyprwire.pc
         /usr/local/lib/pkgconfig/hyprwire-scanner.pc
         /usr/local/lib/pkgconfig/hyprwire-protocols.pc
@@ -637,6 +641,7 @@ DEFAULT_MODULES=(
     aquamarine
     hyprgraphics
     hyprtoolkit
+    hyprtoolkit-lua
     hyprwayland-scanner
     wayland-protocols-src
     hyprland-protocols
@@ -784,6 +789,8 @@ set_tags_from_args() {
         HYPRWAYLAND_SCANNER | hyprwayland-scanner | hyprwayland_scanner) key=HYPRWAYLAND_SCANNER_TAG ;;
         HYPRLAND_PROTOCOLS | hyprland-protocols | hyprland_protocols) key=HYPRLAND_PROTOCOLS_TAG ;;
         HYPRLAND_QT_SUPPORT | hyprland-qt-support | hyprland_qt_support) key=HYPRLAND_QT_SUPPORT_TAG ;;
+        HYPRTOOLKIT | hyprtoolkit) key=HYPRTOOLKIT_TAG ;;
+        HYPRTOOLKIT_LUA | hyprtoolkit-lua | hyprtoolkit_lua) key=HYPRTOOLKIT_LUA_TAG ;;
         HYPRWIRE | hyprwire) key=HYPRWIRE_TAG ;;
         HYPRWIRE_PROTOCOLS | hyprwire-protocols | hyprwire_protocols) key=HYPRWIRE_PROTOCOLS_TAG ;;
         HYPRIDLE | hypridle) key=HYPRIDLE_TAG ;;
@@ -897,6 +904,7 @@ declare -A repos=(
         [HYPRLAND_PROTOCOLS_TAG]="hyprwm/hyprland-protocols"
         [HYPRLAND_QT_SUPPORT_TAG]="hyprwm/hyprland-qt-support"
         [HYPRTOOLKIT_TAG]="hyprwm/hyprtoolkit"
+        [HYPRTOOLKIT_LUA_TAG]="hyprwm/hyprtoolkit-lua"
         [HYPRWIRE_PROTOCOLS_TAG]="hyprwm/hyprwire-protocols"
         [HYPRWIRE_TAG]="hyprwm/hyprwire"
         # Additional apps/utilities

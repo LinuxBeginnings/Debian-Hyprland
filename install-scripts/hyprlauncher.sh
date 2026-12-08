@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprlauncher #
+# Component: hyprlauncher
+# Function: Modern GUI application launcher and calculator popup for Hyprland desktop sessions
+# GitHub: https://github.com/hyprwm/hyprlauncher
+# Depends on: hyprlang, hyprutils, hyprwayland-scanner, libqalculate-dev, pkgconf
+# Dependency of: Hyprland application launcher keybinds/menus
 
 #specific branch or release (fallback)
 tag_default="auto"

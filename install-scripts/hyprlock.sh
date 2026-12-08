@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprlock #
+# Component: hyprlock
+# Function: Fast, GPU-accelerated Wayland screen locker with PAM authentication and rich widget support
+# GitHub: https://github.com/hyprwm/hyprlock
+# Depends on: hyprgraphics, hyprlang, hyprutils, hyprwayland-scanner, libpam0g-dev, libgbm-dev, libdrm-dev, libmagic-dev, libaudit-dev, libsdbus-c++-dev, libcairo2-dev, libpango1.0-dev
+# Dependency of: Hyprland desktop session screen locking
 
 lock=(
 	libpam0g-dev

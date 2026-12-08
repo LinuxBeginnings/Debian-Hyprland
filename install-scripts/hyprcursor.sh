@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprcursor #
+# Component: hyprcursor
+# Function: Efficient cursor theme management library and utility supporting animated SVG/PNG cursor formats
+# GitHub: https://github.com/hyprwm/hyprcursor
+# Depends on: hyprlang, libzip-dev, librsvg2-dev, libcairo2-dev
+# Dependency of: hyprland
 
 cursor=(
 libzip-dev

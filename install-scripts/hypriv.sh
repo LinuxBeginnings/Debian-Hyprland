@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hypriv #
+# Component: hypriv
+# Function: Lightweight, high-performance Wayland image viewer built with Hyprtoolkit
+# GitHub: https://github.com/hyprwm/hypriv
+# Depends on: hyprgraphics, hyprtoolkit, hyprutils, libexiv2-dev
+# Dependency of: Desktop environment image viewer application
 
 #specific branch or release (fallback)
 tag_default="v0.1.0"

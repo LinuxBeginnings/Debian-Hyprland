@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hypland-guiutils #
+# Component: hyprland-guiutils
+# Function: Small GUI dialog utilities (e.g. hyprland-dialog) for error reporting and prompts
+# GitHub: https://github.com/hyprwm/hyprland-guiutils
+# Depends on: libqt6core5compat6, qt6-base-dev, qt6-wayland-dev, qt6-declarative-dev, qml6-module-qtcore, qt6-3d-dev, qt6-5compat-dev, libqt6waylandclient6
+# Dependency of: hyprland
 
 # Dependency note:
 # - Qt6 path is used for older hyprland-guiutils tags.

@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # aquamarine #
+# Component: aquamarine
+# Function: Wayland compositor backend library providing DRM, KMS, and input abstraction
+# GitHub: https://github.com/hyprwm/aquamarine
+# Depends on: hyprutils, hyprwayland-scanner, libdrm-dev, libgbm-dev, libinput-dev, libseat-dev, libudev-dev, libwayland-dev, wayland-protocols
+# Dependency of: hyprland
 
 
 #specific branch or release

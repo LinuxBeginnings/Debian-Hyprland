@@ -4,6 +4,14 @@
 ## Dec 2026
 
 - Added:
+    - build script and integration for `hyprtoolkit-lua` main branch (custom decorations)
+        - added `install-scripts/hyprtoolkit-lua.sh` supporting source build via CMake and `--dry-run`
+        - pulls from upstream `main` branch (`HYPRTOOLKIT_LUA_TAG=main`)
+        - added `liblua5.5-dev` and `lua5.5` dependencies to `install-scripts/hyprtoolkit-lua.sh` and
+        - `install-scripts/00-dependencies.sh`
+        - registered `HYPRTOOLKIT_LUA_TAG=main` in `hypr-tags.env`, `update-hyprland.sh`,
+        - `refresh-hypr-tags.sh`, `dry-run-build.sh`, `install.sh`, and `uninstall.sh`
+        - enables custom window decorations via hyprtoolkit in Lua config (https://wiki.hypr.land/configuring/core/advanced-configuration/custom-decorations/)
     - build script and integration for `hypriv` v0.1.0 (Wayland image viewer)
         - added `install-scripts/hypriv.sh` supporting source build via CMake and `--dry-run`
         - added `libexiv2-dev` dependency to `install-scripts/hypriv.sh` and

@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem
 # hyprwire
+# Component: hyprwire
+# Function: High-performance asynchronous IPC protocol library and transport engine
+# GitHub: https://github.com/hyprwm/hyprwire
+# Depends on: hyprutils, cmake, pkgconf, build-essential C++23
+# Dependency of: hyprland, hyprpaper, hyprtavern, hyprwire-protocols
 
 # Specific branch or release (honor env override)
 tag="v0.1.0"

@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hyprtoolkit #
+# Component: hyprtoolkit
+# Function: Modern C++ Wayland-native GUI toolkit providing widgets, layouts, animations, and system theming
+# GitHub: https://github.com/hyprwm/hyprtoolkit
+# Depends on: hyprutils, hyprgraphics, libdrm-dev, libwayland-dev, libxkbcommon-dev, libcairo2-dev, libpango1.0-dev
+# Dependency of: hyprtoolkit-lua, hypriv, hyprpaper, hyprpolkitagent, hyprpwcenter
 hyprtoolkit_deps=(
 )
 

@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprsysteminfo #
+# Component: hyprsysteminfo
+# Function: Graphical diagnostic and system information utility for Hyprland sessions
+# GitHub: https://github.com/hyprwm/hyprsysteminfo
+# Depends on: hyprutils, libpci-dev, qt6-base-dev, qt6-wayland-dev, xxd
+# Dependency of: Desktop system diagnostic and reporting tools
 
 #specific branch or release (fallback)
 tag_default="auto"

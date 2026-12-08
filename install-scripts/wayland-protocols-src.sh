@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Build and install wayland-protocols from source
 # Provides a newer wayland-protocols.pc for pkg-config when distro version is too old
+# Component: wayland-protocols-src
+# Function: Official upstream Wayland protocol XML specifications source build
+# GitHub: https://gitlab.freedesktop.org/wayland/wayland-protocols.git
+# Depends on: git, libwayland-bin, libwayland-dev, meson, ninja-build, pkgconf
+# Dependency of: aquamarine, hyprland, hyprpaper, hyprtavern, xdph
 
 build_deps=(
     git

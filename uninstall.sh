@@ -305,6 +305,7 @@ remove_source_builds() {
         /usr/local/bin/hyprctl
         /usr/local/bin/hyprpm
         /usr/local/bin/hyprpaper
+        /usr/local/bin/hyprtoolkit-lua
         /usr/local/bin/hyprlock
         /usr/local/bin/hypridle
         /usr/local/libexec/hyprpolkitagent
@@ -352,6 +353,9 @@ remove_source_builds() {
         /usr/local/bin/hyprshutdown
         /usr/local/bin/hyprsunset
         /usr/local/bin/hypriv
+        /usr/local/bin/hyprtoolkit-lua
+        /usr/local/include/hyprtoolkit-lua
+        /usr/local/lib/pkgconfig/hyprtoolkit-lua.pc
         /usr/local/bin/ags
         /usr/local/bin/rofi
         /usr/local/bin/wallust

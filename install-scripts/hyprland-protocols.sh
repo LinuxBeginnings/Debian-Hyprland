@@ -8,6 +8,11 @@
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Hypr Ecosystem #
 # hypland-protocols #
+# Component: hyprland-protocols
+# Function: Wayland protocol definitions and XML extensions specific to Hyprland
+# GitHub: https://github.com/hyprwm/hyprland-protocols
+# Depends on: cmake, pkgconf, git
+# Dependency of: hyprland, hyprpaper, hyprtavern, xdph
 
 
 # Build-time dependencies

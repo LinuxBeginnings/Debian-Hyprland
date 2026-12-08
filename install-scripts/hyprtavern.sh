@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprtavern #
+# Component: hyprtavern
+# Function: Service bus and plugin daemon for managing Hyprland plugins and IPC services
+# GitHub: https://github.com/hyprwm/hyprtavern
+# Depends on: hyprland-protocols, hyprutils, hyprwayland-scanner, hyprwire, hyprwire-protocols, wayland-protocols-src, libwayland-dev, wlr-protocols
+# Dependency of: Dynamic plugin and service management in Hyprland
 
 #specific branch or release (fallback)
 tag_default="auto"

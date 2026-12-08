@@ -39,6 +39,7 @@ DEFAULT_MODULES=(
   aquamarine
   hyprgraphics
   hyprtoolkit
+  hyprtoolkit-lua
   hyprwayland-scanner
   wayland-protocols-src
   hyprland-protocols
@@ -89,6 +90,11 @@ detect_module_method() {
       dpkg -l 'hyprtoolkit' 2>/dev/null | has_match '^ii' && is_apt=1
       { [ -f /usr/local/lib/pkgconfig/hyprtoolkit.pc ] || \
         [ -f /usr/local/share/pkgconfig/hyprtoolkit.pc ]; } && is_source=1 ;;
+    hyprtoolkit-lua)
+      dpkg -l 'hyprtoolkit-lua' 2>/dev/null | has_match '^ii' && is_apt=1
+      { [ -f /usr/local/bin/hyprtoolkit-lua ] || \
+        [ -f /usr/local/lib/pkgconfig/hyprtoolkit-lua.pc ] || \
+        [ -f /usr/local/share/pkgconfig/hyprtoolkit-lua.pc ]; } && is_source=1 ;;
     hyprwayland-scanner)
       dpkg -l 'hyprwayland-scanner' 2>/dev/null | has_match '^ii' && is_apt=1
       [ -f /usr/local/bin/hyprwayland-scanner ] && is_source=1 ;;

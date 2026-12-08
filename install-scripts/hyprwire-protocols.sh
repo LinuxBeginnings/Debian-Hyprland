@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprwire-protocols (XML bundle consumed by hyprwire-scanner users like hyprtavern)
+# Component: hyprwire-protocols
+# Function: Wire protocol XML definitions for hyprwire-based IPC generators
+# GitHub: https://github.com/hyprwm/hyprwire-protocols
+# Depends on: hyprwire
+# Dependency of: hyprtavern
 
 #specific branch or release (fallback)
 tag_default="auto"

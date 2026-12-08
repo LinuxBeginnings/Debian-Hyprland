@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # hyprsunset #
+# Component: hyprsunset
+# Function: Application to manage blue light filters and color temperature for Wayland
+# GitHub: https://github.com/hyprwm/hyprsunset
+# Depends on: hyprlang, hyprutils, hyprwayland-scanner, libwayland-dev
+# Dependency of: Night light and color temperature keybindings
 
 #specific branch or release (fallback)
 tag_default="auto"

@@ -7,6 +7,11 @@
 # ==================================================
 # 💫 https://github.com/LinuxBeginnings 💫 #
 # Main Hyprland Package#
+# Component: hyprland
+# Function: Core dynamic tiling Wayland compositor and window manager
+# GitHub: https://github.com/hyprwm/Hyprland
+# Depends on: aquamarine, hyprcursor, hyprgraphics, hyprland-protocols, hyprlang, hyprutils, hyprwayland-scanner, hyprwire, wayland-protocols-src, libcairo2-dev, libdrm-dev, libgbm-dev, libinput-dev, libpango1.0-dev, libpixman-1-dev, libwayland-dev, libxkbcommon-dev, libre2-dev, libtomlplusplus-dev, libudis86-dev, lua5.4, liblua5.4-dev
+# Dependency of: Root compositor for entire Hyprland desktop environment
 
 #specific branch or release
 tag="v0.53.3"
