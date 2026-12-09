@@ -21,6 +21,17 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - hyprland-qt-support source build omitted org.hyprland.style QML module
+        - upstream hyprland-qt-support skips installing QML modules if `INSTALL_QMLDIR` is unset,
+        - emitting a warning that neither `INSTALL_QMLDIR` nor `INSTALL_QML_PREFIX` is set
+        - because `install-scripts/01-hypr-pkgs.sh` skips the Debian `qml6-module-org-hyprland-style`
+        - package on source builds to avoid re-mixing Debian Hypr libraries, `03-Final-Check.sh`
+        - reported `qml6-module-org-hyprland-style (org.hyprland.style not loadable)` as missing
+        - `install-scripts/hyprland-qt-support.sh` now detects the Qt6 QML directory via `qmake6`
+        - or `dpkg-architecture` and configures with `-DINSTALL_QMLDIR`, properly installing
+        - `org.hyprland.style` (qmldir, QML files, and style plugin) to the Qt6 imports path
+        - updated `install-scripts/update-deps.sh` to check `is_qml_hyprland_style_loadable` and
+        - trigger `hyprland-qt-support.sh` when the QML module is missing
     - hypriv v0.1.0 failed to compile against hyprutils v0.14.4
         - `hypriv` v0.1.0 uses `CArgumentParser::registerPositionalArgs` and `getPositionalArgs`,
         - which were added to upstream `hyprutils` after the v0.14.4 release

@@ -138,7 +138,9 @@ is_portal_hyprland_registered() {
 is_qml_hyprland_style_loadable() {
     local dir
     for dir in /usr/lib/*/qt6/qml/org/hyprland/style \
-        /usr/local/lib/*/qt6/qml/org/hyprland/style; do
+        /usr/lib/qt6/qml/org/hyprland/style \
+        /usr/local/lib/*/qt6/qml/org/hyprland/style \
+        /usr/local/lib/qt6/qml/org/hyprland/style; do
         [ -d "$dir" ] || continue
         [ -f "$dir/qmldir" ] || continue
         compgen -G "$dir/*.qml" >/dev/null && return 0

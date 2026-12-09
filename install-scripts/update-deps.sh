@@ -25,6 +25,7 @@ Env overrides:
   NWG_DOCK_SCRIPT         Path to nwg-dock-hyprland script
   QUICKSHELL_SCRIPT       Path to quickshell script
   XDPH_SCRIPT             Path to xdph script
+  QT_SUPPORT_SCRIPT       Path to hyprland-qt-support script
   CHECK_SCRIPT            Path to final check script
 EOF
 }
@@ -86,6 +87,7 @@ SWWW_SCRIPT="${SWWW_SCRIPT:-$SCRIPT_DIR/swww.sh}"
 NWG_DOCK_SCRIPT="${NWG_DOCK_SCRIPT:-$SCRIPT_DIR/nwg-dock-hyprland.sh}"
 QUICKSHELL_SCRIPT="${QUICKSHELL_SCRIPT:-$SCRIPT_DIR/quickshell.sh}"
 XDPH_SCRIPT="${XDPH_SCRIPT:-$SCRIPT_DIR/xdph.sh}"
+QT_SUPPORT_SCRIPT="${QT_SUPPORT_SCRIPT:-$SCRIPT_DIR/hyprland-qt-support.sh}"
 
 if [ -n "$DEPENDENCIES_SCRIPT" ] && [ ! -f "$DEPENDENCIES_SCRIPT" ]; then
   echo "Script not found: $DEPENDENCIES_SCRIPT"
@@ -121,6 +123,10 @@ if [ -n "$QUICKSHELL_SCRIPT" ] && [ ! -f "$QUICKSHELL_SCRIPT" ]; then
 fi
 if [ -n "$XDPH_SCRIPT" ] && [ ! -f "$XDPH_SCRIPT" ]; then
   echo "Script not found: $XDPH_SCRIPT"
+  exit 1
+fi
+if [ -n "$QT_SUPPORT_SCRIPT" ] && [ ! -f "$QT_SUPPORT_SCRIPT" ]; then
+  echo "Script not found: $QT_SUPPORT_SCRIPT"
   exit 1
 fi
 
@@ -168,6 +174,19 @@ is_xdph_installed() {
   return 1
 }
 
+is_qml_hyprland_style_loadable() {
+  local dir
+  for dir in /usr/lib/*/qt6/qml/org/hyprland/style \
+      /usr/lib/qt6/qml/org/hyprland/style \
+      /usr/local/lib/*/qt6/qml/org/hyprland/style \
+      /usr/local/lib/qt6/qml/org/hyprland/style; do
+    [ -d "$dir" ] || continue
+    [ -f "$dir/qmldir" ] || continue
+    compgen -G "$dir/*.qml" >/dev/null && return 0
+  done
+  return 1
+}
+
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "Dry run. Scripts that would execute:"
   [ -n "$DEPENDENCIES_SCRIPT" ] && echo "  dependencies: $DEPENDENCIES_SCRIPT"
@@ -196,6 +215,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
   else
     echo "  xdg-desktop-portal-hyprland: skipped (backend and hyprland.portal present)"
   fi
+  if ! is_qml_hyprland_style_loadable; then
+    [ -n "$QT_SUPPORT_SCRIPT" ] && echo "  hyprland-qt-support: $QT_SUPPORT_SCRIPT (org.hyprland.style QML module missing)"
+  else
+    echo "  hyprland-qt-support: skipped (org.hyprland.style present)"
+  fi
   [ -n "$CHECK_SCRIPT" ] && echo "  final check: $CHECK_SCRIPT"
   exit 0
 fi
@@ -209,6 +233,7 @@ SWWW_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_swww.log"
 NWG_DOCK_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_nwg_dock.log"
 QUICKSHELL_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_quickshell.log"
 XDPH_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_xdph.log"
+QT_SUPPORT_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_qt_support.log"
 CHECK_LOG="$LOG_DIR/update-deps-${RUN_STAMP}_check.log"
 
 strip_ansi() {
@@ -223,6 +248,7 @@ swww_status=0
 nwg_dock_status=0
 quickshell_status=0
 xdph_status=0
+qt_support_status=0
 check_status=0
 
 if [ -n "$DEPENDENCIES_SCRIPT" ]; then
@@ -311,6 +337,17 @@ else
   echo "xdg-desktop-portal-hyprland already installed with registered portal. Skipping xdph script."
 fi
 
+if ! is_qml_hyprland_style_loadable; then
+  if [ -n "$QT_SUPPORT_SCRIPT" ]; then
+    echo
+    echo "org.hyprland.style QML module not found. Running hyprland-qt-support script: $(basename "$QT_SUPPORT_SCRIPT")"
+    bash "$QT_SUPPORT_SCRIPT" 2>&1 | tee "$QT_SUPPORT_LOG"
+    qt_support_status=${PIPESTATUS[0]}
+  fi
+else
+  echo "org.hyprland.style already installed and loadable. Skipping hyprland-qt-support script."
+fi
+
 if [ -n "$CHECK_SCRIPT" ]; then
   echo
   echo "Running final check: $(basename "$CHECK_SCRIPT")"
@@ -323,6 +360,7 @@ clean_packages_log="$(mktemp)"
 clean_swww_log="$(mktemp)"
 clean_nwg_dock_log="$(mktemp)"
 clean_xdph_log="$(mktemp)"
+clean_qt_support_log="$(mktemp)"
 clean_check_log="$(mktemp)"
 if [ -f "$DEPENDENCIES_LOG" ]; then
   strip_ansi < "$DEPENDENCIES_LOG" > "$clean_dependencies_log"
@@ -339,12 +377,15 @@ fi
 if [ -f "$XDPH_LOG" ]; then
   strip_ansi < "$XDPH_LOG" > "$clean_xdph_log"
 fi
+if [ -f "$QT_SUPPORT_LOG" ]; then
+  strip_ansi < "$QT_SUPPORT_LOG" > "$clean_qt_support_log"
+fi
 if [ -f "$CHECK_LOG" ]; then
   strip_ansi < "$CHECK_LOG" > "$clean_check_log"
 fi
 
-mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland|.*xdph)/{print $3}' | sort -u)
-mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
+mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland|.*xdph|.*hyprland-qt-support)/{print $3}' | sort -u)
+mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
 
 latest_final_log="$(ls -t "$LOG_DIR"/00_CHECK-*_installed.log 2>/dev/null | head -n 1)"
 missing_pkgs=()
@@ -358,7 +399,7 @@ if [ -n "$latest_final_log" ] && [ -f "$latest_final_log" ]; then
     | sed '/^[[:space:]]*$/d')
 fi
 
-rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_check_log"
+rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" "$clean_check_log"
 
 echo
 echo "Summary"
@@ -392,6 +433,12 @@ if ! is_xdph_installed; then
   echo "XDPH exit status: $xdph_status"
 else
   echo "XDPH script: ${XDPH_SCRIPT:-none} (backend and hyprland.portal present)"
+fi
+if ! is_qml_hyprland_style_loadable; then
+  echo "hyprland-qt-support script: ${QT_SUPPORT_SCRIPT:-none} (org.hyprland.style QML module missing)"
+  echo "hyprland-qt-support exit status: $qt_support_status"
+else
+  echo "hyprland-qt-support script: ${QT_SUPPORT_SCRIPT:-none} (org.hyprland.style present)"
 fi
 echo "Final check script: ${CHECK_SCRIPT:-none}"
 echo "Dependencies exit status: $dependencies_status"

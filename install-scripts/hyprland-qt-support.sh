@@ -88,8 +88,37 @@ if git clone --recursive -b $tag https://github.com/hyprwm/hyprland-qt-support.g
     cd "$SRC_DIR" || exit 1
     BUILD_DIR="$BUILD_ROOT/hyprland-qt-support"
     rm -rf "$BUILD_DIR" && mkdir -p "$BUILD_DIR"
-	cmake --no-warn-unused-cli -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_INSTALL_PREFIX:PATH=/usr -S . -B "$BUILD_DIR"
-	cmake --build "$BUILD_DIR" --config Release --target all -j`nproc 2>/dev/null || getconf NPROCESSORS_CONF`
+
+    # Detect Qt6 QML install directory (required to install the org.hyprland.style QML module)
+    QML_DIR=""
+    if command -v qmake6 >/dev/null 2>&1; then
+        QML_DIR="$(qmake6 -query QT_INSTALL_QML 2>/dev/null || true)"
+    fi
+    if [ -z "$QML_DIR" ] && command -v dpkg-architecture >/dev/null 2>&1; then
+        multiarch="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || true)"
+        if [ -n "$multiarch" ] && [ -d "/usr/lib/$multiarch/qt6/qml" ]; then
+            QML_DIR="/usr/lib/$multiarch/qt6/qml"
+        fi
+    fi
+    if [ -z "$QML_DIR" ]; then
+        for d in /usr/lib/*/qt6/qml /usr/lib/qt6/qml; do
+            if [ -d "$d" ]; then
+                QML_DIR="$d"
+                break
+            fi
+        done
+    fi
+
+    CMAKE_ARGS=(
+        -DCMAKE_BUILD_TYPE:STRING=Release
+        -DCMAKE_INSTALL_PREFIX:PATH=/usr
+    )
+    if [ -n "$QML_DIR" ]; then
+        CMAKE_ARGS+=(-DINSTALL_QMLDIR="$QML_DIR")
+    fi
+
+    cmake --no-warn-unused-cli "${CMAKE_ARGS[@]}" -S . -B "$BUILD_DIR"
+    cmake --build "$BUILD_DIR" --config Release --target all -j`nproc 2>/dev/null || getconf NPROCESSORS_CONF`
     if [ $DO_INSTALL -eq 1 ]; then
         if sudo cmake --install "$BUILD_DIR" 2>&1 | tee -a "$MLOG" ; then
             printf "${OK} ${MAGENTA}hyprland-qt-support $tag${RESET} installed successfully.\n" 2>&1 | tee -a "$MLOG"
