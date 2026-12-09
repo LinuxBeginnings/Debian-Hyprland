@@ -982,10 +982,10 @@ User side:
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://linuxbeginnings.github.io/Debian-Hyprland/key.asc \
+curl -fsSL https://LinuxBeginnings.github.io/Debian-Hyprland/key.asc \
   | sudo gpg --dearmor -o /etc/apt/keyrings/hyprland-kool.gpg
 echo "deb [signed-by=/etc/apt/keyrings/hyprland-kool.gpg] \
-https://linuxbeginnings.github.io/Debian-Hyprland trixie main" \
+https://LinuxBeginnings.github.io/Debian-Hyprland trixie main" \
   | sudo tee /etc/apt/sources.list.d/hyprland-kool.list
 sudo apt update && sudo apt install hyprland-kool-full
 ```
@@ -994,7 +994,7 @@ Pinning file `/etc/apt/preferences.d/hyprland-kool.pref`:
 
 ```
 Package: *-kool
-Pin: origin linuxbeginnings.github.io
+Pin: origin LinuxBeginnings.github.io
 Pin-Priority: 600
 ```
 
