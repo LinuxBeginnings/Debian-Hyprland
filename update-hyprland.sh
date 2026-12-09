@@ -253,39 +253,46 @@ detect_suite() {
 }
 
 ensure_re2_absl_consistent() {
-    local dep abi expected installed candidate
+    local dep abi installed candidate re2_script
     # apt-cache writes to the pipe in chunks: letting awk exit early closes the pipe,
     # apt-cache dies with SIGPIPE (141) and `set -o pipefail` aborts this whole script.
     # Read apt-cache's output through to EOF and tolerate its own exit status instead.
     dep="$(apt-cache depends libre2-11 2>/dev/null | awk '/Depends: libabsl[0-9]+/ && !found {print $2; found=1}' || true)"
     [[ -z "$dep" ]] && return 0
     abi="${dep#libabsl}"
-    candidate="$(apt-cache policy libabsl-dev 2>/dev/null | awk '/^[[:space:]]+[0-9]/{print $1}' | grep -E "^${abi}\\." | head -n1 || true)"
-    expected="${candidate:-$(dpkg-query -W -f='${Version}' "$dep" 2>/dev/null || true)}"
     installed="$(dpkg-query -W -f='${Version}' libabsl-dev 2>/dev/null || true)"
-    if [[ -z "$candidate" && -z "$expected" ]]; then
-        echo "[WARN] Unable to determine a matching libabsl-dev candidate for $dep; falling back to RE2 source build." | tee -a "$SUMMARY_LOG"
-        local re2_script="$REPO_ROOT/install-scripts/re2.sh"
-        if [[ -x "$re2_script" ]]; then
-            "$re2_script" --force || true
-        else
-            echo "[WARN] RE2 helper script missing at $re2_script" | tee -a "$SUMMARY_LOG"
+    # libabsl-dev and the libabsl<ABI> runtime that libre2-11 links are separate binary
+    # packages, so their version strings are not interchangeable: the runtime carries a
+    # binNMU suffix the dev package does not, and the archive can hold a newer abseil than
+    # the runtime's ABI (forky ships libabsl-dev 20260817 while libre2-11 still links
+    # libabsl20260526). madison lists the versions the archive actually offers, so align to
+    # one of those; when none matches the runtime's ABI, `libabsl-dev=<runtime version>` can
+    # never install and RE2 has to come from source. Only the binary entries count - madison
+    # also prints the `abseil` source package, whose version is not installable.
+    candidate="$(apt-cache madison libabsl-dev 2>/dev/null | awk -F'|' '$3 ~ /Packages/ {gsub(/ /, "", $2); print $2}' | grep -E "^${abi}\\." | head -n1 || true)"
+    if [[ -z "$candidate" ]]; then
+        echo "[WARN] No libabsl-dev build matches $dep (installed: ${installed:-none}); falling back to RE2 source build." | tee -a "$SUMMARY_LOG"
+    elif [[ "$installed" != "$candidate" ]]; then
+        echo "[WARN] libabsl-dev (${installed:-not installed}) does not match $dep ($candidate). Fixing to prevent linker conflicts..." | tee -a "$SUMMARY_LOG"
+        # Decide on the resulting package state, not the pipeline status: `tee` swallows
+        # apt-get's exit code, and the module scripts do not run with `set -o pipefail`, so
+        # the pipe used to report success for a failed install and hold libabsl-dev at a
+        # version that had never been installed.
+        sudo apt-get install -y "libabsl-dev=${candidate}" 2>&1 | tee -a "$SUMMARY_LOG" || true
+        installed="$(dpkg-query -W -f='${Version}' libabsl-dev 2>/dev/null || true)"
+        if [[ "$installed" == "$candidate" ]]; then
+            sudo apt-mark hold libabsl-dev 2>&1 | tee -a "$SUMMARY_LOG" || true
+            return 0
         fi
+        echo "[WARN] libabsl-dev is still ${installed:-not installed}, not ${candidate}; falling back to RE2 source build." | tee -a "$SUMMARY_LOG"
+    else
         return 0
     fi
-    if [[ -n "$expected" && -n "$installed" && "$installed" != "$expected" ]]; then
-        echo "[WARN] libabsl-dev ($installed) does not match $dep ($expected). Fixing to prevent linker conflicts..." | tee -a "$SUMMARY_LOG"
-        if sudo apt-get install -y "libabsl-dev=${expected}" 2>&1 | tee -a "$SUMMARY_LOG"; then
-            sudo apt-mark hold libabsl-dev 2>&1 | tee -a "$SUMMARY_LOG" || true
-        else
-            echo "[WARN] Failed to install libabsl-dev=${expected}; falling back to RE2 source build." | tee -a "$SUMMARY_LOG"
-            local re2_script="$REPO_ROOT/install-scripts/re2.sh"
-            if [[ -x "$re2_script" ]]; then
-                "$re2_script" --force || true
-            else
-                echo "[WARN] RE2 helper script missing at $re2_script" | tee -a "$SUMMARY_LOG"
-            fi
-        fi
+    re2_script="$REPO_ROOT/install-scripts/re2.sh"
+    if [[ -x "$re2_script" ]]; then
+        "$re2_script" --force || true
+    else
+        echo "[WARN] RE2 helper script missing at $re2_script" | tee -a "$SUMMARY_LOG"
     fi
 }
 
@@ -619,10 +626,16 @@ offer_debian_packages_if_source_detected() {
         echo "[WARN] Non-interactive shell: cannot prompt. Continuing with current mode '$MODE'." | tee -a "$SUMMARY_LOG"
     fi
 }
-# Remove Debian-provided Hyprland stack packages before source builds (install only)
+# Remove Debian-provided Hyprland stack packages before source builds (install only).
+# qml6-module-org-hyprland-style is part of that stack even though its name matches none of
+# the globs: it is built from hyprland-qt-support and depends on the Debian
+# libhyprlang2/libhyprutils13, so purging those libraries already removes it as an apt reverse
+# dependency. It is named explicitly so the removal is deliberate and shows up in the
+# "Purging Debian Hyprland packages" line instead of looking like an unexplained cascade.
+# Source mode replaces the module through its own hyprland-qt-support build.
 remove_deb_hypr_packages() {
     local found=()
-    mapfile -t found < <(dpkg-query -W -f='${Package}\n' 'hypr*' 'libhypr*' 'aquamarine*' 'libaquamarine*' 2>/dev/null | grep -v 'hyprland-backgrounds' || true)
+    mapfile -t found < <(dpkg-query -W -f='${Package}\n' 'hypr*' 'libhypr*' 'aquamarine*' 'libaquamarine*' 'qml6-module-org-hyprland-style' 2>/dev/null | grep -v 'hyprland-backgrounds' || true)
     if [[ ${#found[@]} -eq 0 ]]; then
         echo "[INFO] No Debian Hyprland packages detected." | tee -a "$SUMMARY_LOG"
         return 0

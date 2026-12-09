@@ -124,6 +124,13 @@ if [ -n "$XDPH_SCRIPT" ] && [ ! -f "$XDPH_SCRIPT" ]; then
   exit 1
 fi
 
+# `grep -q` exits as soon as it matches, which can kill a streaming producer with SIGPIPE
+# (141) and, under `set -o pipefail`, abort the run. `grep -c` reads its input to EOF and
+# reports the same 0/1 status, so package checks use it and discard the count. This mirrors
+# the helper in Global_functions.sh, which this orchestrator does not source because the
+# module helpers install an ERR trap and create build directories.
+has_match() { grep -c "$@" >/dev/null; }
+
 is_quickshell_outdated() {
   local min_ver="0.3.1"
   if [ -e /usr/local/bin/quickshell ] || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/qs-system ]; then

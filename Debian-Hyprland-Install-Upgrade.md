@@ -219,6 +219,8 @@ Switching to source mode automatically purges any Debian-installed Hyprland pack
 
 The installer pulls in `qml6-module-org-hyprland-style` (from `trixie-backports` on Trixie). It provides the `org.hyprland.style` QML module that the dotfiles' Qt/Quickshell components load through `QT_QUICK_CONTROLS_STYLE`. It is **not** a dependency of `hyprland-guiutils`, so removing it breaks themed Qt dialogs and menus while every guiutils tool keeps working - which makes the breakage hard to trace. `install-scripts/03-Final-Check.sh` reports the package when it is missing.
 
+The package belongs to the Debian Hyprland stack, so it follows the selected mode: Debian package mode installs it from APT, while a source build ships the same module from its own `hyprland-qt-support` build. Switching to source mode purges the Debian package with the rest of the stack, and `install-scripts/01-hypr-pkgs.sh` then skips it while a source Hyprland is installed - reinstalling it would pull the Debian `libhyprlang2`/`libhyprutils13` back and the module would be purged again on the next source update.
+
 ## Central Version Management
 
 ### hypr-tags.env

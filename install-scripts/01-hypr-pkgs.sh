@@ -85,6 +85,8 @@ hypr_package_2=(
 )
 # Optional packages used by some dotfiles/features.
 # These are installed when available in current APT sources.
+# qml6-module-org-hyprland-style belongs to the Debian Hyprland stack, so it is only
+# installed when that stack owns Hyprland (see has_source_hyprland_artifacts below).
 hypr_optional_package=(
     qml6-module-org-hyprland-style # Provides org.hyprland.style for QT_QUICK_CONTROLS_STYLE
 )
@@ -143,6 +145,15 @@ detect_suite() {
     printf '%s' "$c"
 }
 
+# A source build replaces the Debian Hyprland stack, including the org.hyprland.style QML
+# module that hyprland-qt-support installs, so the Debian package must not be layered on
+# top of it: it depends on the Debian libhyprlang2/libhyprutils13 that a source update
+# purges, so it would re-mix the stack and be purged again on the next source update.
+has_source_hyprland_artifacts() {
+    [ -x /usr/local/bin/Hyprland ] || [ -x /usr/local/bin/hyprland ] ||
+        [ -f /usr/local/share/wayland-sessions/hyprland.desktop ]
+}
+
 rofi_installed_ver="$(get_rofi_version || true)"
 rofi_ok=0
 if [ -n "$rofi_installed_ver" ]; then
@@ -182,6 +193,15 @@ done
 # Optional package installs (non-fatal when unavailable in the current suite)
 CURRENT_SUITE="${DEBIAN_SUITE:-$(detect_suite)}"
 for PKG_OPT in "${hypr_optional_package[@]}"; do
+    # Debian-stack optional packages follow the install mode: a source build provides the
+    # same module, so installing the Debian package there only drags its Debian Hypr
+    # dependencies back in. HYPR_INSTALL_MODE is set by install.sh; update-deps.sh sets no
+    # mode, so a source Hyprland under /usr/local marks the host as a source install instead.
+    if [ "$PKG_OPT" = "qml6-module-org-hyprland-style" ] &&
+        { [ "${HYPR_INSTALL_MODE:-}" = "source" ] || has_source_hyprland_artifacts; }; then
+        echo "${NOTE} Optional package ${YELLOW}$PKG_OPT${RESET} is provided by the source-built hyprland-qt-support. Skipping the Debian package." | tee -a "$LOG"
+        continue
+    fi
     if package_has_candidate "$PKG_OPT"; then
         if [ "${HYPR_INSTALL_MODE:-}" = "debian" ] && [ "${CURRENT_SUITE:-}" = "trixie" ] && target_release_available_for_pkg "$PKG_OPT" "trixie-backports"; then
             install_package_target "$PKG_OPT" "trixie-backports"

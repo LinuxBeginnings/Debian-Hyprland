@@ -66,6 +66,47 @@
         - which drops the namespace import and fully qualifies the `Hyprgraphics::` types
         - that commit is only on upstream `main`; the newest release (v0.9.7) still clashes,
         - so `hypr-tags.env` now sets `HYPRLOCK_TAG=main` to build a working hyprlock
+    - `update-hyprland.sh` removed the Qt style module as a silent side effect of a purge
+        - `remove_deb_hypr_packages()` selected packages with the `hypr*`/`libhypr*` globs, so
+        - `qml6-module-org-hyprland-style` only disappeared because it depends on the Debian
+        - `libhyprlang2`/`libhyprutils13` those globs match: apt dropped it as a reverse
+        - dependency and the `Purging Debian Hyprland packages:` line never named it
+        - The module is now part of the queried set, so the removal is deliberate and visible
+        - in the log, and source mode replaces it through its own hyprland-qt-support build
+    - `install-scripts/01-hypr-pkgs.sh` reinstalled the Debian Qt style module on source hosts
+        - The optional list installed `qml6-module-org-hyprland-style` unconditionally, so the
+        - next `install-scripts/update-deps.sh` run after a source update pulled the Debian
+        - package back in - together with the Debian `libhyprlang2`/`libhyprutils13` the source
+        - update had just purged - and reported it under `Installed packages` on every run
+        - The package now follows the install mode: it is skipped when `HYPR_INSTALL_MODE` is
+        - `source` or a source Hyprland is installed under `/usr/local`, where the source-built
+        - `hyprland-qt-support` provides the module, and is still installed in Debian package mode
+    - `install-scripts/update-deps.sh` aborted its portal check with `has_match: command not found`
+        - `is_xdph_installed()` piped `dpkg-query` into `has_match`, but the helper only exists
+        - in `Global_functions.sh`, which this orchestrator does not source (the module helpers
+        - install an `ERR` trap and create build directories), so the check failed and fell back
+        - to the filesystem probes on every run
+        - `update-deps.sh` now defines the same `grep -c` helper locally
+    - The re2/abseil alignment check forced an uninstallable version and held the package
+        - `ensure_re2_absl_consistent()` (`update-hyprland.sh`, `00-dependencies.sh` and
+        - `hyprland.sh`) listed available `libabsl-dev` versions with
+        - `apt-cache policy … | awk '/^[[:space:]]+[0-9]/{print $1}'`, which matches the priority
+        - column (`500 http://…`) rather than a version, so it never found a candidate and
+        - always fell back to the runtime package's own version string
+        - libabsl-dev and the libabsl<ABI> runtime that libre2-11 links are separate binary
+        - packages, so those strings are not interchangeable: forky ships libabsl-dev 20260817
+        - while libre2-11 still links libabsl20260526, and `apt-get install
+        - libabsl-dev=20260526.0-2+b1` (the runtime's binNMU version) can never install
+        - Versions now come from `apt-cache madison` (binary entries only, since madison also
+        - lists the `abseil` source package), the check aligns to a libabsl-dev the archive
+        - actually offers, and when none matches the runtime's ABI it goes straight to the RE2
+        - source build instead of attempting an impossible install
+        - The install step also stopped trusting the pipeline status: `sudo apt-get … | tee`
+        - returns tee's exit code, and the module scripts do not set `pipefail`, so a failed
+        - install took the success branch and ran `apt-mark hold libabsl-dev` on a version
+        - that had never been installed, skipping the RE2 fallback entirely
+        - It now re-reads the installed version after the install and holds the package only
+        - when the version actually changed
 
 - Updated:
     - `refresh-hypr-tags.sh` and `update-hyprland.sh` no longer overwrite non-version pins

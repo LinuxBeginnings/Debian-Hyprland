@@ -145,7 +145,8 @@ sudo apt update
 - 💠 `qml6-module-org-hyprland-style` is installed on purpose - please do not remove it
     - It ships the `org.hyprland.style` QML module (`/usr/lib/x86_64-linux-gnu/qt6/qml/org/hyprland/style/*.qml`) that the Hyprland-Dots Qt/Quickshell configs load through `QT_QUICK_CONTROLS_STYLE`
     - It is a separate package, **not** a dependency of `hyprland-guiutils`, so leaving it out breaks themed Qt dialogs and menus while the guiutils tools keep working - which makes the failure hard to trace back to a missing package
-    - The package name is referenced consistently in `install-scripts/01-hypr-pkgs.sh` (optional install list), `install.sh` (Debian package mode), `update-hyprland.sh` and `install-scripts/02-pre-cleanup.sh` (purge list), so a cleanup must remove all four to stay coherent
+    - It belongs to the Debian Hyprland stack, so it follows the install mode: Debian package mode installs it from APT (`install.sh` package mode and `update-hyprland.sh`), while a source build ships the same module from its own `hyprland-qt-support` build. A source update purges the Debian package with the rest of the stack, and `install-scripts/01-hypr-pkgs.sh` skips it while a source Hyprland is installed, because it depends on the Debian `libhyprlang2`/`libhyprutils13` that the purge removes
+    - The package name is referenced consistently in `install-scripts/01-hypr-pkgs.sh` (optional install list), `install.sh` (Debian package mode), `update-hyprland.sh` and `install-scripts/02-pre-cleanup.sh` (purge list), so a cleanup must remove all of them to stay coherent
 
 ### 🚩 changing login manager to SDDM
 
