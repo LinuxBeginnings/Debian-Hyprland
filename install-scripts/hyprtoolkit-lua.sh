@@ -9,14 +9,11 @@
 # Hypr Ecosystem #
 # hyprtoolkit-lua #
 # Component: hyprtoolkit-lua
-# Function: Lua 5.5 C++ bindings and script runner for Hyprtoolkit, powering custom window decorations
+# Function: Lua C++ bindings and script runner for Hyprtoolkit, powering custom window decorations
 # GitHub: https://github.com/hyprwm/hyprtoolkit-lua
-# Depends on: hyprtoolkit, hyprgraphics, hyprutils, liblua5.5-dev, lua5.5, libdrm-dev
+# Depends on: hyprtoolkit, hyprgraphics, hyprutils, liblua5.5-dev (or liblua5.4-dev), lua5.5 (or lua5.4), libdrm-dev
 # Dependency of: Hyprland Lua custom decorations (require("hyprtoolkit"))
-hyprtoolkit_lua_deps=(
-  liblua5.5-dev
-  lua5.5
-)
+hyprtoolkit_lua_deps=()
 
 # Specific branch or release (fallback) - pulled from main branch
 tag_default="main"
@@ -62,10 +59,43 @@ export CMAKE_PREFIX_PATH="/usr/local:${CMAKE_PREFIX_PATH:-}"
 LOG="$PARENT_DIR/Install-Logs/install-$(date +%d-%H%M%S)_hyprtoolkit-lua.log"
 MLOG="$PARENT_DIR/Install-Logs/install-$(date +%d-%H%M%S)_hyprtoolkit-lua2.log"
 
+# Ensure Lua dependencies (check for lua5.5 / liblua5.5-dev, fallback to lua5.4 / liblua5.4-dev on error)
+install_lua_deps() {
+  local lua55_ok=0
+  if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+     dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+    lua55_ok=1
+  elif [ "${DRY_RUN:-0}" = "1" ] || [ "${DRY_RUN:-}" = "true" ]; then
+    if apt-cache policy "lua5.5" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)" && \
+       apt-cache policy "liblua5.5-dev" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)"; then
+      lua55_ok=1
+    fi
+  else
+    if apt-cache policy "lua5.5" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)" && \
+       apt-cache policy "liblua5.5-dev" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)"; then
+      printf "${INFO} Checking for ${YELLOW}lua5.5${RESET} and ${YELLOW}liblua5.5-dev${RESET} ...\\n"
+      install_package "lua5.5" 2>&1 | tee -a "$LOG" || true
+      install_package "liblua5.5-dev" 2>&1 | tee -a "$LOG" || true
+      if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+         dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+        lua55_ok=1
+      fi
+    fi
+  fi
+
+  if [ "$lua55_ok" -eq 1 ]; then
+    LUA_VER="5.5"
+    printf "${INFO} Using ${GREEN}Lua 5.5${RESET} for hyprtoolkit-lua.\\n" | tee -a "$LOG"
+  else
+    LUA_VER="5.4"
+    printf "${NOTE} Lua 5.5 not available or failed to install. Falling back to ${YELLOW}Lua 5.4${RESET}.\\n" | tee -a "$LOG"
+    install_package "liblua5.4-dev" 2>&1 | tee -a "$LOG"
+    install_package "lua5.4" 2>&1 | tee -a "$LOG"
+  fi
+}
+
 printf "\n%s - Installing ${YELLOW}hyprtoolkit-lua dependencies${RESET} .... \n" "${INFO}"
-for PKG1 in "${hyprtoolkit_lua_deps[@]}"; do
-  install_package "$PKG1" 2>&1 | tee -a "$LOG"
-done
+install_lua_deps
 printf "\n%.0s" {1..1}
 
 # Clone, build, and install using Cmake
@@ -79,6 +109,24 @@ if [ -d "$SRC_DIR" ]; then
 fi
 if git clone --recursive ${git_ref:+-b "$git_ref"} "https://github.com/hyprwm/hyprtoolkit-lua.git" "$SRC_DIR" >> "$LOG" 2>&1; then
   cd "$SRC_DIR" || exit 1
+  # Compatibility shim for systems with CMake < 4.3 (such as Debian Trixie)
+  if [ -f CMakeLists.txt ]; then
+    sed -i -E 's/cmake_minimum_required\(VERSION 4\.3\)/cmake_minimum_required(VERSION 3.25)/g' CMakeLists.txt
+  fi
+  # Compatibility shims for systems using Lua 5.4 fallback
+  if [ "${LUA_VER:-}" = "5.4" ] || { [ -z "${LUA_VER:-}" ] && ! dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; }; then
+    if [ -f CMakeLists.txt ]; then
+      sed -i -E \
+        -e 's/find_package\(Lua 5\.5 EXACT REQUIRED\)/find_package(Lua 5.4 EXACT REQUIRED)/g' \
+        -e 's/set\(HYPRTOOLKIT_LUA_INSTALL_CMOD_DIR "\$\{CMAKE_INSTALL_LIBDIR\}\/lua\/5\.5"/set(HYPRTOOLKIT_LUA_INSTALL_CMOD_DIR "${CMAKE_INSTALL_LIBDIR}\/lua\/5.4"/g' \
+        -e 's/find_program\(LUA_EXECUTABLE NAMES lua5\.5 lua55 lua\)/find_program(LUA_EXECUTABLE NAMES lua5.4 lua54 lua)/g' \
+        -e 's/assert\(_VERSION == .Lua 5\.5.\)/assert(_VERSION == '"'Lua 5.4'"')/g' \
+        CMakeLists.txt
+    fi
+    if [ -f hyprtoolkit-lua.pc.in ]; then
+      sed -i 's/Requires: hyprtoolkit, lua5.5/Requires: hyprtoolkit, lua5.4/g' hyprtoolkit-lua.pc.in
+    fi
+  fi
   BUILD_DIR="$BUILD_ROOT/hyprtoolkit-lua"
   rm -rf "$BUILD_DIR" && mkdir -p "$BUILD_DIR"
   if ! cmake --no-warn-unused-cli -DCMAKE_BUILD_TYPE:STRING=Release -DCMAKE_INSTALL_PREFIX:PATH=/usr/local -DCMAKE_INSTALL_LIBDIR:PATH=lib -S . -B "$BUILD_DIR" >> "$MLOG" 2>&1; then

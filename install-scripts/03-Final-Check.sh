@@ -184,6 +184,9 @@ for pkg in "${packages[@]}"; do
         if [ "$pkg" = "yazi" ] && command -v yazi >/dev/null 2>&1; then
             continue
         fi
+        if [ "$pkg" = "lua5.4" ] && { is_installed_dpkg "lua5.5" || command -v lua5.5 >/dev/null 2>&1; }; then
+            continue
+        fi
         if { [ "$pkg" = "libgl-dev" ] || [ "$pkg" = "libgl1-mesa-dev" ] || [ "$pkg" = "mesa-common-dev" ]; } && { is_installed_dpkg "libgl-dev" || is_installed_dpkg "libglvnd-dev" || [ -f /usr/include/GL/gl.h ]; }; then
             continue
         fi

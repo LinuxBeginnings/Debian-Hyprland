@@ -226,10 +226,10 @@ wayland-protocols-src (Base Protocols)
 - **Tag Variable**: `HYPRTOOLKIT_LUA_TAG`
 - **Upstream Repository**: [https://github.com/hyprwm/hyprtoolkit-lua](https://github.com/hyprwm/hyprtoolkit-lua)
 - **Purpose**: Lua 5.5 C++ bindings and script runner for Hyprtoolkit, enabling custom window decorations (title bars, controls) in Lua configs.
-- **Debian Dependencies**: `cmake`, `pkgconf`, `liblua5.5-dev`, `lua5.5`, `libdrm-dev`.
+- **Debian Dependencies**: `cmake`, `pkgconf`, `liblua5.5-dev` (or `liblua5.4-dev`), `lua5.5` (or `lua5.4`), `libdrm-dev`.
 - **Hyprland Stack Dependencies**: `hyprtoolkit`, `hyprgraphics`, `hyprutils`.
 - **Dependency Of**: Hyprland Lua custom decorations (`require("hyprtoolkit")`).
-- **Output Artifacts**: `/usr/local/bin/hyprtoolkit-lua`, `/usr/local/lib/libhyprtoolkit-lua.so`, `/usr/local/lib/lua/5.5/hyprtoolkit.so`, `/usr/local/lib/pkgconfig/hyprtoolkit-lua.pc`.
+- **Output Artifacts**: `/usr/local/bin/hyprtoolkit-lua`, `/usr/local/lib/libhyprtoolkit-lua.so`, `/usr/local/lib/lua/5.5/hyprtoolkit.so` (or `/usr/local/lib/lua/5.4/hyprtoolkit.so`), `/usr/local/lib/pkgconfig/hyprtoolkit-lua.pc`.
 
 ---
 
@@ -286,7 +286,7 @@ wayland-protocols-src (Base Protocols)
 - **Tag Variable**: `HYPRLAND_TAG`
 - **Upstream Repository**: [https://github.com/hyprwm/Hyprland](https://github.com/hyprwm/Hyprland)
 - **Purpose**: Core dynamic tiling Wayland compositor and window manager.
-- **Debian Dependencies**: `cmake`, `ninja-build`, `pkgconf`, `libwayland-dev`, `libxkbcommon-dev`, `libdrm-dev`, `libinput-dev`, `libgbm-dev`, `libcairo2-dev`, `libpango1.0-dev`, `libpixman-1-dev`, `libcanberra-dev`, `libre2-dev`, `libtomlplusplus-dev`, `libudis86-dev`, `lua5.4`, `liblua5.4-dev`, `xxd`.
+- **Debian Dependencies**: `cmake`, `ninja-build`, `pkgconf`, `libwayland-dev`, `libxkbcommon-dev`, `libdrm-dev`, `libinput-dev`, `libgbm-dev`, `libcairo2-dev`, `libpango1.0-dev`, `libpixman-1-dev`, `libcanberra-dev`, `libre2-dev`, `libtomlplusplus-dev`, `libudis86-dev`, `lua5.5` (or `lua5.4`), `liblua5.5-dev` (or `liblua5.4-dev`), `xxd`.
 - **Hyprland Stack Dependencies**: `aquamarine`, `hyprcursor`, `hyprgraphics`, `hyprland-protocols`, `hyprlang`, `hyprutils`, `hyprwayland-scanner`, `hyprwire`, `wayland-protocols-src`.
 - **Dependency Of**: Root desktop environment compositor; all desktop companions, plugins, and portals depend on a running Hyprland instance.
 - **Output Artifacts**: `/usr/local/bin/Hyprland`, `/usr/local/bin/hyprland`, `/usr/local/bin/hyprctl`, `/usr/local/bin/hyprpm`, `/usr/local/share/wayland-sessions/hyprland.desktop`.

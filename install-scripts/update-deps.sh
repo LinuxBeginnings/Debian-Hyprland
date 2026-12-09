@@ -187,6 +187,45 @@ is_qml_hyprland_style_loadable() {
   return 1
 }
 
+is_lua_installed() {
+  if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "install ok installed" && \
+     dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "install ok installed"; then
+    return 0
+  fi
+  if dpkg-query -W -f='${Status}' "lua5.4" 2>/dev/null | has_match "install ok installed" && \
+     dpkg-query -W -f='${Status}' "liblua5.4-dev" 2>/dev/null | has_match "install ok installed"; then
+    return 0
+  fi
+  return 1
+}
+
+ensure_lua() {
+  if is_lua_installed; then
+    return 0
+  fi
+
+  echo
+  echo "Lua runtime or dev libraries missing. Checking for lua5.5 and liblua5.5-dev..."
+  local lua55_ok=0
+  if apt-cache policy "lua5.5" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)" && \
+     apt-cache policy "liblua5.5-dev" 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)"; then
+    if sudo apt-get install -y lua5.5 liblua5.5-dev 2>&1 | tee -a "$PACKAGES_LOG"; then
+      if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "install ok installed" && \
+         dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "install ok installed"; then
+        lua55_ok=1
+        echo "Successfully installed Lua 5.5." | tee -a "$PACKAGES_LOG"
+      fi
+    fi
+  fi
+
+  if [ "$lua55_ok" -eq 0 ]; then
+    echo "Lua 5.5 not available or failed to install. Falling back to Lua 5.4." | tee -a "$PACKAGES_LOG"
+    if ! sudo apt-get install -y lua5.4 liblua5.4-dev 2>&1 | tee -a "$PACKAGES_LOG"; then
+      echo "Failed to install Lua 5.4." | tee -a "$PACKAGES_LOG"
+    fi
+  fi
+}
+
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "Dry run. Scripts that would execute:"
   [ -n "$DEPENDENCIES_SCRIPT" ] && echo "  dependencies: $DEPENDENCIES_SCRIPT"
@@ -219,6 +258,15 @@ if [ "$DRY_RUN" -eq 1 ]; then
     [ -n "$QT_SUPPORT_SCRIPT" ] && echo "  hyprland-qt-support: $QT_SUPPORT_SCRIPT (org.hyprland.style QML module missing)"
   else
     echo "  hyprland-qt-support: skipped (org.hyprland.style present)"
+  fi
+  if ! is_lua_installed; then
+    echo "  lua: not installed (will check for lua5.5/liblua5.5-dev, fallback to lua5.4/liblua5.4-dev)"
+  else
+    if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "install ok installed"; then
+      echo "  lua: skipped (Lua 5.5 already installed)"
+    else
+      echo "  lua: skipped (Lua 5.4 already installed)"
+    fi
   fi
   [ -n "$CHECK_SCRIPT" ] && echo "  final check: $CHECK_SCRIPT"
   exit 0
@@ -273,6 +321,9 @@ if ! command -v qalculate-gtk >/dev/null 2>&1; then
     echo "qalculate-gtk install failed; the SUPER ALT C calculator keybind will not work."
   fi
 fi
+
+# Ensure Lua is installed (check for lua5.5 / liblua5.5-dev, fallback to lua5.4 / liblua5.4-dev on error)
+ensure_lua
 
 if [ "$INCLUDE_PRE_CLEANUP" -eq 1 ] && [ -n "$PRE_CLEANUP_SCRIPT" ]; then
   echo
@@ -439,6 +490,13 @@ if ! is_qml_hyprland_style_loadable; then
   echo "hyprland-qt-support exit status: $qt_support_status"
 else
   echo "hyprland-qt-support script: ${QT_SUPPORT_SCRIPT:-none} (org.hyprland.style present)"
+fi
+if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "install ok installed"; then
+  echo "Lua: present (Lua 5.5)"
+elif dpkg-query -W -f='${Status}' "lua5.4" 2>/dev/null | has_match "install ok installed"; then
+  echo "Lua: present (Lua 5.4)"
+else
+  echo "Lua: missing"
 fi
 echo "Final check script: ${CHECK_SCRIPT:-none}"
 echo "Dependencies exit status: $dependencies_status"

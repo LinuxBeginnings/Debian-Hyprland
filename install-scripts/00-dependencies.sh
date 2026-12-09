@@ -136,8 +136,6 @@ hyprland_dep=(
     libgif-dev
     libjpeg-dev
     libjxl-dev
-    liblua5.5-dev
-    lua5.5
     libmagic-dev
     libmuparser-dev
     libpixman-1-dev
@@ -396,6 +394,32 @@ install_libdisplay_info() {
     install_if_available libdisplay-info-bin || true
 }
 install_libdisplay_info
+
+install_lua() {
+    # Check for lua5.5 / liblua5.5-dev, fallback to lua5.4 / liblua5.4-dev on error
+    local lua55_ok=0
+    if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+       dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+        lua55_ok=1
+    elif package_available "lua5.5" && package_available "liblua5.5-dev"; then
+        echo "${INFO} Checking for lua5.5 and liblua5.5-dev..." | tee -a "$LOG"
+        install_if_available "lua5.5" || true
+        install_if_available "liblua5.5-dev" || true
+        if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+           dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+            lua55_ok=1
+        fi
+    fi
+
+    if [ "$lua55_ok" -eq 1 ]; then
+        echo "${INFO} Using Lua 5.5 (lua5.5, liblua5.5-dev)." | tee -a "$LOG"
+    else
+        echo "${NOTE} Lua 5.5 not available or failed to install. Falling back to Lua 5.4." | tee -a "$LOG"
+        install_dep "liblua5.4-dev"
+        install_dep "lua5.4"
+    fi
+}
+install_lua
 
 for PKG1 in "${dependencies[@]}" "${hyprland_dep[@]}"; do
     install_dep "$PKG1"

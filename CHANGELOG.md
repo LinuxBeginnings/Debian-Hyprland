@@ -7,8 +7,8 @@
     - build script and integration for `hyprtoolkit-lua` main branch (custom decorations)
         - added `install-scripts/hyprtoolkit-lua.sh` supporting source build via CMake and `--dry-run`
         - pulls from upstream `main` branch (`HYPRTOOLKIT_LUA_TAG=main`)
-        - added `liblua5.5-dev` and `lua5.5` dependencies to `install-scripts/hyprtoolkit-lua.sh` and
-        - `install-scripts/00-dependencies.sh`
+        - checks for `lua5.5` / `liblua5.5-dev` with dynamic fallback to `lua5.4` / `liblua5.4-dev` on error or when unavailable
+        - applies Lua 5.4 compatibility shims to CMakeLists.txt and pkg-config when falling back to Lua 5.4
         - registered `HYPRTOOLKIT_LUA_TAG=main` in `hypr-tags.env`, `update-hyprland.sh`,
         - `refresh-hypr-tags.sh`, `dry-run-build.sh`, `install.sh`, and `uninstall.sh`
         - enables custom window decorations via hyprtoolkit in Lua config (https://wiki.hypr.land/configuring/core/advanced-configuration/custom-decorations/)
@@ -19,6 +19,16 @@
         - registered `HYPRIV_TAG=v0.1.0` in `hypr-tags.env`, `update-hyprland.sh`,
         - `refresh-hypr-tags.sh`, `install.sh`, and `uninstall.sh`
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
+
+- Fixed:
+    - hyprtoolkit-lua and dependencies checked only a single Lua version
+        - upstream `hyprtoolkit-lua` targets Lua 5.5, but Debian Trixie only packages Lua 5.4 (`lua5.4` and `liblua5.4-dev`)
+        - `install-scripts/hyprtoolkit-lua.sh`, `install-scripts/00-dependencies.sh`, `install-scripts/01-hypr-pkgs.sh`,
+        - and `install-scripts/update-deps.sh` now dynamically check for `lua5.5` and `liblua5.5-dev`,
+        - falling back to `lua5.4` and `liblua5.4-dev` on error or when unavailable
+        - when falling back to Lua 5.4, `hyprtoolkit-lua.sh` applies compatibility shims for CMakeLists.txt and pkg-config to find and link Lua 5.4
+        - updated `03-Final-Check.sh` to accept either Lua 5.5 or Lua 5.4
+        - updated documentation in `install-scripts/Hyprland-Build-Scripts.md`
 
 - Fixed:
     - hyprland-qt-support source build omitted org.hyprland.style QML module

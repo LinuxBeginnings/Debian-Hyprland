@@ -24,8 +24,6 @@ hypr_package=(
     gvfs-backends
     glslang-dev   # Needed to build hyprland
     glslang-tools # Needed to build hyprland
-    lua5.4        # Needed to build Hyprland 0.55
-    liblua5.4-dev # Needed to build Hyprland 0.55
     xxd           #  Needed to build Hyprland 0.55
     inxi
     ffmpeg
@@ -189,6 +187,32 @@ printf "\n%s - Installing ${SKY_BLUE}KooL's hyprland necessary packages${RESET} 
 for PKG1 in "${hypr_package[@]}" "${hypr_package_2[@]}" "${Extra[@]}"; do
     install_package "$PKG1" "$LOG"
 done
+
+# Install Lua (check for lua5.5 / liblua5.5-dev, fallback to lua5.4 / liblua5.4-dev on error)
+install_lua() {
+    local lua55_ok=0
+    if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+       dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+        lua55_ok=1
+    elif package_has_candidate "lua5.5" && package_has_candidate "liblua5.5-dev"; then
+        echo "${INFO} Checking for lua5.5 and liblua5.5-dev..." | tee -a "$LOG"
+        install_package "lua5.5" "$LOG" || true
+        install_package "liblua5.5-dev" "$LOG" || true
+        if dpkg-query -W -f='${Status}' "lua5.5" 2>/dev/null | has_match "ok installed" && \
+           dpkg-query -W -f='${Status}' "liblua5.5-dev" 2>/dev/null | has_match "ok installed"; then
+            lua55_ok=1
+        fi
+    fi
+
+    if [ "$lua55_ok" -eq 1 ]; then
+        echo "${INFO} Using Lua 5.5 (lua5.5, liblua5.5-dev)." | tee -a "$LOG"
+    else
+        echo "${NOTE} Lua 5.5 not available or failed to install. Falling back to Lua 5.4." | tee -a "$LOG"
+        install_package "lua5.4" "$LOG"
+        install_package "liblua5.4-dev" "$LOG"
+    fi
+}
+install_lua
 
 # Optional package installs (non-fatal when unavailable in the current suite)
 CURRENT_SUITE="${DEBIAN_SUITE:-$(detect_suite)}"
