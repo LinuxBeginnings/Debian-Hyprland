@@ -30,7 +30,19 @@
         - updated `03-Final-Check.sh` to accept either Lua 5.5 or Lua 5.4
         - updated documentation in `install-scripts/Hyprland-Build-Scripts.md`
 
-- Fixed:
+    - hyprland-guiutils failed to configure and compile in update-hyprland.sh
+        - `install-scripts/hyprland-guiutils.sh` hardcoded `PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig"`
+        - and `CMAKE_PREFIX_PATH="/usr"`, preventing pkg-config and CMake from finding source-built Hyprland
+        - ecosystem libraries in `/usr/local` (including `hyprtoolkit`, `hyprutils`, `hyprlang`, and `hyprgraphics`)
+        - stale unowned legacy artifacts under `/usr/lib/x86_64-linux-gnu/pkgconfig/hyprgraphics.pc` (v0.5.1)
+        - caused `hyprgraphics >= 0.8.0` requirement checks via `hyprtoolkit` to fail during CMake configuration
+        - `hyprland-guiutils.sh` also retained obsolete Qt6 dependencies (`libqt6core5compat6`, `qt6-base-dev`, etc.)
+        - despite upstream v0.2.0+ migrating from Qt6 to `hyprtoolkit` and `pixman-1`/`libdrm`/`xkbcommon`
+        - updated `install-scripts/hyprland-guiutils.sh` to prefer `/usr/local` in `PKG_CONFIG_PATH` and
+        - `CMAKE_PREFIX_PATH` (matching other source modules), updated dependency list to `libdrm-dev`,
+        - `libpixman-1-dev`, and `libxkbcommon-dev`, and cleaned up obsolete system `/usr` artifacts
+        - improved error handling in `hyprland-guiutils.sh` by failing fast (`exit 1`) on CMake/build errors
+        - updated `install-scripts/Hyprland-Build-Scripts.md` documentation to reflect the `hyprtoolkit` architecture
     - hyprland-qt-support source build omitted org.hyprland.style QML module
         - upstream hyprland-qt-support skips installing QML modules if `INSTALL_QMLDIR` is unset,
         - emitting a warning that neither `INSTALL_QMLDIR` nor `INSTALL_QML_PREFIX` is set

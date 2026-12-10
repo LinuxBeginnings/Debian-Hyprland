@@ -11,24 +11,15 @@
 # Component: hyprland-guiutils
 # Function: Small GUI dialog utilities (e.g. hyprland-dialog) for error reporting and prompts
 # GitHub: https://github.com/hyprwm/hyprland-guiutils
-# Depends on: libqt6core5compat6, qt6-base-dev, qt6-wayland-dev, qt6-declarative-dev, qml6-module-qtcore, qt6-3d-dev, qt6-5compat-dev, libqt6waylandclient6
+# Depends on: libdrm-dev, libpixman-1-dev, libxkbcommon-dev, hyprlang, hyprutils, hyprtoolkit
 # Dependency of: hyprland
 
-# Dependency note:
-# - Qt6 path is used for older hyprland-guiutils tags.
-# - Newer tags may switch to a pixman/libdrm/libxkbcommon path upstream.
-# If you pin a tag that fails, verify deps against that tag's upstream README.
+# Dependencies:
+# hyprland-guiutils v0.2.0+ uses hyprtoolkit, hyprlang, hyprutils, pixman-1, libdrm, and xkbcommon.
 guiutils=(
-	libqt6core5compat6
-    qt6-base-dev
-	qt6-wayland-dev
-    qt6-wayland
-	qt6-declarative-dev
-	qml6-module-qtcore
-	qt6-3d-dev
-	qt6-5compat-dev
-    libqt6waylandclient6
-    qml6-module-qtwayland-client-texturesharing
+    libdrm-dev
+    libpixman-1-dev
+    libxkbcommon-dev
 )
 
 #specific branch or release
@@ -70,13 +61,19 @@ if ! source "$(dirname "$(readlink -f "$0")")/Global_functions.sh"; then
   exit 1
 fi
 
-# Prefer system pkg-config metadata to avoid stale /usr/local *.pc linker paths.
-export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig"
-export CMAKE_PREFIX_PATH="/usr"
+# Ensure toolchain paths prefer /usr/local
+export PATH="/usr/local/bin:${PATH}"
+if [[ ":${PKG_CONFIG_PATH:-}:" != *":/usr/local/share/pkgconfig:"* ]]; then
+  export PKG_CONFIG_PATH="/usr/local/share/pkgconfig:${PKG_CONFIG_PATH:-}"
+fi
+if [[ ":${PKG_CONFIG_PATH}:" != *":/usr/local/lib/pkgconfig:"* ]]; then
+  export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}"
+fi
+export CMAKE_PREFIX_PATH="/usr/local:${CMAKE_PREFIX_PATH:-}"
 
 # Set the name of the log file to include the current date and time
-LOG="Install-Logs/install-$(date +%d-%H%M%S)_hyprland-guiutils.log"
-MLOG="install-$(date +%d-%H%M%S)_hyprland-guiutils2.log"
+LOG="$PARENT_DIR/Install-Logs/install-$(date +%d-%H%M%S)_hyprland-guiutils.log"
+MLOG="$PARENT_DIR/Install-Logs/install-$(date +%d-%H%M%S)_hyprland-guiutils2.log"
 tag_compatibility_note
 
 # Installation of dependencies
@@ -112,15 +109,15 @@ if git clone --recursive -b $tag https://github.com/hyprwm/hyprland-guiutils.git
             printf "${OK} ${MAGENTA}hyprland-guiutils $tag${RESET} installed successfully.\n" 2>&1 | tee -a "$MLOG"
         else
             echo -e "${ERROR} Installation failed for ${YELLOW}hyprland-guiutils $tag${RESET}" 2>&1 | tee -a "$MLOG"
+            exit 1
         fi
     else
-        echo "${NOTE} DRY RUN: Skipping installation of hyprland-guiutils $tag."
+        echo "${NOTE} DRY RUN: Skipping installation of hyprland-guiutils $tag." | tee -a "$MLOG"
     fi
-    #moving the addional logs to Install-Logs directory
-    [ -f "$MLOG" ] && mv "$MLOG" "$PARENT_DIR/Install-Logs/"
     cd ..
 else
     echo -e "${ERROR} Download failed for ${YELLOW}hyprland-guiutils $tag${RESET}" 2>&1 | tee -a "$LOG"
+    exit 1
 fi
 
 printf "\n%.0s" {1..2}

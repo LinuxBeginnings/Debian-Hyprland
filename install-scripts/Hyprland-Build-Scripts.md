@@ -274,8 +274,8 @@ wayland-protocols-src (Base Protocols)
 - **Tag Variable**: `HYPRLAND_GUIUTILS_TAG`
 - **Upstream Repository**: [https://github.com/hyprwm/hyprland-guiutils](https://github.com/hyprwm/hyprland-guiutils)
 - **Purpose**: Lightweight GUI dialogs such as `hyprland-dialog` for displaying error notifications and prompts.
-- **Debian Dependencies**: `libqt6core5compat6`, `qt6-base-dev`, `qt6-wayland-dev`, `qt6-wayland`, `qt6-declarative-dev`, `qml6-module-qtcore`, `qt6-3d-dev`, `qt6-5compat-dev`, `libqt6waylandclient6`.
-- **Hyprland Stack Dependencies**: None.
+- **Debian Dependencies**: `libdrm-dev`, `libpixman-1-dev`, `libxkbcommon-dev`.
+- **Hyprland Stack Dependencies**: `hyprlang`, `hyprtoolkit`, `hyprutils`.
 - **Dependency Of**: `hyprland` (runtime error popups).
 - **Output Artifacts**: `/usr/local/bin/hyprland-dialog`.
 
