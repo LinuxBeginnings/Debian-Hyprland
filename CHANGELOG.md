@@ -21,6 +21,26 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - `HYPRWIRE_TAG=vr01.3.1` in `hypr-tags.env` broke the hyprwire build and then hyprtavern
+        - `vr01.3.1` is not an upstream tag (it looks like a mangled `v0.3.1`), so
+        - `install-scripts/hyprwire.sh` could not clone it and logged
+        - `[ERROR] Download failed for hyprwire vr01.3.1`, leaving the previously installed
+        - hyprwire untouched
+        - that hyprwire was v0.3.1, the newest upstream release, and it lacks the APIs
+        - `hyprtavern` needs (`bindProtocolAsync`, `setDisconnectHandler`,
+        - `setProtocolFilter`, `setNewClientHandler`), so `hyprtavern` failed to compile
+        - with `class Hyprwire::IServerClient has no member named 'setDisconnectHandler'`
+        - and similar errors in `BusObject.cpp`, `Tavern.cpp`, `Barmaid.cpp`,
+        - `PermissionBarmaid.cpp` and `KvBarmaid.cpp`
+        - the failure was reported as `hyprtavern FAIL` while `hyprwire` still showed
+        - `INSTALLED`, because `hyprwire.sh` logs the download error but exits 0
+        - restored `HYPRWIRE_TAG=main` in `hypr-tags.env`, which the earlier hyprwire v0.3.1
+        - entry above already required, and rebuilt `hyprwire`, `hyprwire-protocols`
+        - (`hyprtavern` branch) and `hyprtavern`; the re-run reports all three `INSTALLED`
+        - and `Build Run: SUCCESS`
+        - note that upstream `main` still declares version `0.3.1`, so
+        - `pkg-config --modversion hyprwire` cannot distinguish it from the release; only the
+        - installed headers show whether the newer APIs are present
     - hyprtoolkit-lua and dependencies checked only a single Lua version
         - upstream `hyprtoolkit-lua` targets Lua 5.5, but Debian Trixie only packages Lua 5.4 (`lua5.4` and `liblua5.4-dev`)
         - `install-scripts/hyprtoolkit-lua.sh`, `install-scripts/00-dependencies.sh`, `install-scripts/01-hypr-pkgs.sh`,
