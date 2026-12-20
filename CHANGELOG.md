@@ -21,6 +21,13 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - hyprland failed to build when clang was upgraded mid-build
+        - the build started with `clang 21.1.8-15` and built the CMake PCH, then an
+        - external `apt upgrade` installed `clang 21.1.8-16` at 08:19:02; the next
+        - translation unit failed with `PCH file ... built from a different branch
+        - ((15)) than the compiler ((16))` and the module reported FAIL
+        - `install-scripts/hyprland.sh` now detects that PCH branch mismatch, reconfigures
+        - with `-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON`, and rebuilds instead of aborting
     - `HYPRWIRE_TAG=vr01.3.1` in `hypr-tags.env` broke the hyprwire build and then hyprtavern
         - `vr01.3.1` is not an upstream tag (it looks like a mangled `v0.3.1`), so
         - `install-scripts/hyprwire.sh` could not clone it and logged

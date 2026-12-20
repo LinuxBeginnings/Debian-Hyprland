@@ -565,7 +565,22 @@ CONFIG_FLAGS=(
 if ! run_logged_command "Hyprland CMake configure" cmake -S . -B "$BUILD_DIR" "${CONFIG_FLAGS[@]}"; then
     exit 1
 fi
-if ! run_logged_command "Hyprland CMake build" cmake --build "$BUILD_DIR" -j "$(nproc 2>/dev/null || getconf _NPROCESSORS_CONF)"; then
+JOBS="$(nproc 2>/dev/null || getconf _NPROCESSORS_CONF)"
+BUILD_RC=0
+run_logged_command "Hyprland CMake build" cmake --build "$BUILD_DIR" -j "$JOBS" || BUILD_RC=$?
+if [ "$BUILD_RC" -ne 0 ] && grep -q 'built from a different branch' "$LOG"; then
+    # A toolchain package upgrade while the build is running (e.g. clang 21.1.8-15
+    # to -16 mid-build) makes clang reject the PCH built by the old compiler
+    # revision. Reconfigure without precompiled headers and finish the build
+    # instead of failing the module on a transient package update.
+    echo "${WARN} Compiler changed during the build (stale PCH); retrying without precompiled headers." | tee -a "$LOG"
+    if ! run_logged_command "Hyprland CMake reconfigure (no PCH)" cmake -S . -B "$BUILD_DIR" -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON; then
+        exit 1
+    fi
+    if ! run_logged_command "Hyprland CMake build (no PCH)" cmake --build "$BUILD_DIR" -j "$JOBS"; then
+        exit 1
+    fi
+elif [ "$BUILD_RC" -ne 0 ]; then
     exit 1
 fi
 
