@@ -36,6 +36,7 @@ hypr_package=(
     ripgrep
     zoxide
     kitty
+    luciole       # Noctalia file manager (from the Noctalia trixie APT repo)
     nano
     pavucontrol
     pulseaudio-utils
@@ -180,6 +181,129 @@ if [ $overall_failed -ne 0 ]; then
 fi
 
 printf "\n%.0s" {1..1}
+
+# Noctalia Luciole APT repository.
+# Docs: https://docs.noctalia.dev/luciole/installation/
+# The channel is chosen from the Debian version: trixie (13) uses the trixie URL;
+# forky (14)/testing, sid/unstable use the unstable URL because the trixie luciole
+# package needs the old libxml2 package, which forky/SID replaced with libxml2-16.
+NOCTALIA_KEYRING_DEB_URL="https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb"
+NOCTALIA_KEYRING_FILE="/usr/share/keyrings/nickh-archive-keyring.gpg"
+
+# Pick the Noctalia package channel that matches this Debian version.
+# trixie (Debian 13) packages link against libxml2 (libxml2.so.2).
+# forky/testing, sid/unstable and newer use libxml2-16 (libxml2.so.16).
+noctalia_repo_channel() {
+    local suite="$1" version_id=""
+    case "$suite" in
+    trixie) echo "trixie"; return 0 ;;
+    forky | sid | testing | unstable) echo "unstable"; return 0 ;;
+    esac
+
+    if [ -r /etc/os-release ]; then
+        # shellcheck disable=SC1091
+        ( . /etc/os-release 2>/dev/null; printf '%s' "${VERSION_ID:-}" )
+    fi | {
+        read -r version_id || true
+        case "$version_id" in
+        13) echo "trixie" ;;
+        14) echo "unstable" ;;
+        *)
+            # Unknown codename: use the libxml2 package name on this system.
+            if dpkg-query -W -f='${Status}' libxml2-16 2>/dev/null | has_match "ok installed"; then
+                echo "unstable"
+            elif apt-cache policy libxml2 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)"; then
+                echo "trixie"
+            else
+                echo "unstable"
+            fi
+            ;;
+        esac
+    }
+}
+
+ensure_noctalia_luciole_repo() {
+    local arch tmp_dir keyring_deb suite channel sources_url sources_file other_file repo_label
+    arch="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
+    case "$arch" in
+    amd64 | arm64) ;;
+    *)
+        echo "${WARN} Noctalia Luciole packages exist only for amd64 and arm64 (host: ${arch}). Skipping the Noctalia repository." | tee -a "$LOG"
+        return 1
+        ;;
+    esac
+
+    suite="${DEBIAN_SUITE:-$(detect_suite)}"
+    channel="$(noctalia_repo_channel "$suite")"
+    case "$channel" in
+    trixie)
+        sources_url="https://pkg.noctalia.dev/deb/noctalia-trixie.sources"
+        sources_file="/etc/apt/sources.list.d/noctalia-trixie.sources"
+        other_file="/etc/apt/sources.list.d/noctalia-unstable.sources"
+        repo_label="Debian ${suite:-trixie} (trixie channel)"
+        ;;
+    *)
+        sources_url="https://pkg.noctalia.dev/deb/noctalia-unstable.sources"
+        sources_file="/etc/apt/sources.list.d/noctalia-unstable.sources"
+        other_file="/etc/apt/sources.list.d/noctalia-trixie.sources"
+        repo_label="Debian ${suite:-forky}/sid (unstable channel)"
+        ;;
+    esac
+
+    if [ -f "$NOCTALIA_KEYRING_FILE" ] && sudo test -f "$sources_file" && ! sudo test -f "$other_file"; then
+        echo "${INFO} Noctalia Luciole APT repository is already configured (${sources_file})." | tee -a "$LOG"
+        return 0
+    fi
+
+    if [ "${DRY_RUN:-0}" = "1" ] || [ "${DRY_RUN:-}" = "true" ]; then
+        echo "[DRY-RUN] sudo dpkg -i nickh-archive-keyring.deb (${NOCTALIA_KEYRING_DEB_URL})" | tee -a "$LOG"
+        echo "[DRY-RUN] sudo curl -o ${sources_file} ${sources_url}" | tee -a "$LOG"
+        echo "[DRY-RUN] sudo rm -f ${other_file} (conflicting suite file)" | tee -a "$LOG"
+        return 0
+    fi
+
+    echo "${INFO} Configuring ${YELLOW}Noctalia Luciole${RESET} APT repository (${repo_label})..." | tee -a "$LOG"
+    tmp_dir="$(mktemp -d)" || return 1
+    keyring_deb="$tmp_dir/nickh-archive-keyring.deb"
+
+    if [ ! -f "$NOCTALIA_KEYRING_FILE" ]; then
+        if ! curl -fsSL --retry 3 --retry-delay 1 "$NOCTALIA_KEYRING_DEB_URL" -o "$keyring_deb" 2>&1 | tee -a "$LOG"; then
+            echo "${ERROR} Failed to download the Noctalia keyring from $NOCTALIA_KEYRING_DEB_URL" | tee -a "$LOG"
+            rm -rf "$tmp_dir"
+            return 1
+        fi
+        if ! sudo dpkg -i "$keyring_deb" 2>&1 | tee -a "$LOG"; then
+            echo "${ERROR} Failed to install the Noctalia keyring package." | tee -a "$LOG"
+            rm -rf "$tmp_dir"
+            return 1
+        fi
+    fi
+
+    if ! sudo curl -fsSL --retry 3 --retry-delay 1 "$sources_url" -o "$sources_file" 2>&1 | tee -a "$LOG"; then
+        echo "${ERROR} Failed to download the Noctalia sources file from $sources_url" | tee -a "$LOG"
+        rm -rf "$tmp_dir"
+        return 1
+    fi
+    # The published file lists amd64 only; the repository also ships arm64 packages.
+    sudo sed -i -E 's/^Architectures:.*/Architectures: amd64 arm64/' "$sources_file" || true
+    # Remove the other suite file so both suites cannot be enabled at the same time.
+    if sudo test -f "$other_file"; then
+        echo "${NOTE} Removing conflicting Noctalia repository file ${other_file}." | tee -a "$LOG"
+        sudo rm -f "$other_file" || true
+    fi
+    rm -rf "$tmp_dir"
+
+    sudo apt-get update 2>&1 | tee -a "$LOG" || true
+    echo "${OK} Noctalia Luciole APT repository configured (${sources_file})." | tee -a "$LOG"
+
+    if ! apt-cache policy luciole 2>/dev/null | has_match "${channel}"; then
+        echo "${WARN} luciole is not available from the Noctalia ${channel} channel after apt update." | tee -a "$LOG"
+        return 1
+    fi
+    return 0
+}
+
+ensure_noctalia_luciole_repo || true
 
 # Installation of main components
 printf "\n%s - Installing ${SKY_BLUE}KooL's hyprland necessary packages${RESET} .... \n" "${NOTE}"

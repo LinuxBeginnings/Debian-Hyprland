@@ -4,6 +4,20 @@
 ## Dec 2026
 
 - Added:
+    - Noctalia Luciole file manager with the Noctalia APT repository
+        - `install-scripts/01-hypr-pkgs.sh` now configures the Noctalia repository from
+        - https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb and the suite-matching sources file
+        - Debian trixie uses https://pkg.noctalia.dev/deb/noctalia-trixie.sources
+        - Debian forky/SID use https://pkg.noctalia.dev/deb/noctalia-unstable.sources
+        - because the trixie luciole package depends on `libxml2`, which forky/SID replaced
+        - with `libxml2-16`, so the trixie package failed with `libxml2 is not installable`
+        - `noctalia_repo_channel()` selects the channel from the Debian codename or
+        - `VERSION_ID` (13 = trixie, 14 = unstable), then from the installed libxml2 package name
+        - the other suite's Noctalia sources file is removed so both are never enabled together
+        - the repository file is rewritten for `amd64 arm64`, and `apt-get update` runs after setup
+        - added `luciole` to the installed packages in `install-scripts/01-hypr-pkgs.sh` and
+        - to the final verification list in `install-scripts/03-Final-Check.sh`
+        - repository setup is skipped on other architectures and during `DRY_RUN=1`
     - build script and integration for `hyprtoolkit-lua` main branch (custom decorations)
         - added `install-scripts/hyprtoolkit-lua.sh` supporting source build via CMake and `--dry-run`
         - pulls from upstream `main` branch (`HYPRTOOLKIT_LUA_TAG=main`)

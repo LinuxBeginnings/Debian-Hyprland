@@ -23,6 +23,7 @@ packages=(
     wlogout
     kitty
     lua5.4
+    luciole
     yazi
     zoxide
     libopengl-dev
