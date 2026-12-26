@@ -4,6 +4,11 @@
 ## Dec 2026
 
 - Added:
+    - Quickshell (`qs`) is now a critical requirement across the installer, dependency checks and `update-deps.sh`
+        - `install.sh` now stops with an error when `install-scripts/quickshell.sh` fails instead of warning and falling back to AGS
+        - `install-scripts/00-dependencies.sh` preflight now reports whether the `quickshell` package is available in APT
+        - `install-scripts/03-Final-Check.sh` now checks the `quickshell` package, the `qs` binary, and that `qs` is the distro build >= 0.3.1 (not a legacy `/usr/local` build)
+        - `install-scripts/update-deps.sh` now runs `quickshell.sh` when `qs` is missing (previously it only ran when `qs` existed but was outdated), reports quickshell in dry-run and summary output, and includes its log in installed/failed package detection
     - Noctalia Luciole file manager with the Noctalia APT repository
         - `install-scripts/01-hypr-pkgs.sh` now configures the Noctalia repository from
         - https://pkg.noctalia.dev/deb/nickh-archive-keyring.deb and the suite-matching sources file
@@ -35,6 +40,13 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - quickshell failed to install on Debian forky/SID when the ButterRepo third-party repository was enabled
+        - `install-scripts/quickshell.sh` ran `apt install quickshell` without a version, so APT
+        - selected `0.3.2-1~butter1` from ButterRepo (priority 500) instead of Debian's `0.3.2-1` (priority 100)
+        - the ButterRepo build depends on `qt6-base-private-abi (= 6.8.2)` and failed dependency resolution
+        - the script now pins the version from the Debian archive (`quickshell=<version>` via `apt-cache madison`)
+        - and skips third-party candidates on trixie-backports fallbacks and other suites
+        - it also verifies the package is installed before checking for `qs`, so an APT failure no longer reports a misleading missing-`qs` error
     - hyprtavern failed to build after `HYPRWIRE_TAG` was reset to `v0.3.1`
         - `hypr-tags.env` carried `HYPRWIRE_TAG=v0.3.1` and `HYPRTOOLKIT_TAG=v0.9.0`
         - despite both tag scripts (`refresh-hypr-tags.sh`, `update-hyprland.sh`)

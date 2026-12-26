@@ -24,6 +24,7 @@ packages=(
     kitty
     lua5.4
     luciole
+    quickshell
     yazi
     zoxide
     libopengl-dev
@@ -58,7 +59,21 @@ required_bins=(
     nwg-dock-hyprland
     hyprland-dialog
     luac
+    qs
 )
+
+# Quickshell (qs) must be the distro package >= 0.3.1. Older builds and legacy
+# /usr/local source builds lack the APIs/Lua dispatchers the dotfiles rely on.
+is_quickshell_usable() {
+    if [ -e /usr/local/bin/quickshell ] || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/qs-system ]; then
+        return 1
+    fi
+    command -v qs >/dev/null 2>&1 || return 1
+    local ver
+    ver="$(qs --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)"
+    [ -n "$ver" ] || return 1
+    version_ge "$ver" "0.3.1"
+}
 
 # Function to check if source-built waybar is installed
 # Source builds install to /usr/local/bin; APT installs to /usr/bin.
@@ -230,6 +245,15 @@ fi
 # consuming feature so the failure is actionable.
 if ! is_qml_hyprland_style_loadable; then
     local_missing+=("qml6-module-org-hyprland-style (org.hyprland.style not loadable)")
+fi
+
+# Quickshell must be the distro package >= 0.3.1 so the desktop shell works.
+if command -v qs >/dev/null 2>&1 && ! is_quickshell_usable; then
+    if [ -e /usr/local/bin/quickshell ] || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/qs-system ]; then
+        local_missing+=("quickshell (legacy /usr/local build shadows the packaged qs)")
+    else
+        local_missing+=("quickshell (installed version is older than 0.3.1)")
+    fi
 fi
 
 # hyprland-qtutils is now only a transitional dummy that hyprland-guiutils

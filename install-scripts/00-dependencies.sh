@@ -319,6 +319,16 @@ preflight_checks() {
         echo "${WARN} Missing Qt6 QML modules: ${missing[*]}" | tee -a "$LOG"
         echo "${NOTE} Install with: sudo apt install -y ${missing[*]}" | tee -a "$LOG"
     fi
+
+    # Quickshell (qs) is a required desktop component. install-scripts/quickshell.sh
+    # installs the Debian package (trixie-backports on trixie, Debian archive elsewhere).
+    if ! command -v qs >/dev/null 2>&1; then
+        if apt-cache policy quickshell 2>/dev/null | awk '/Candidate:/ {print $2}' | has_match -v "(none)"; then
+            echo "${INFO} quickshell is available in APT; install-scripts/quickshell.sh will install it." | tee -a "$LOG"
+        else
+            echo "${WARN} quickshell package is not available in APT sources. Enable trixie-backports on trixie or check your Debian mirrors; the installer requires Quickshell (qs)." | tee -a "$LOG"
+        fi
+    fi
 }
 
 # Installation of main dependencies

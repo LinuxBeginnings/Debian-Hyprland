@@ -1428,7 +1428,10 @@ fi
 # they are no longer offered as optional menu choices.
 echo "${INFO} Installing ${SKY_BLUE}Quickshell (desktop overview)...${RESET}" | tee -a "$LOG"
 sleep 1
-execute_script "quickshell.sh" || echo "${WARN} Quickshell installation failed - desktop overview will fall back to AGS. Check Install-Logs/." | tee -a "$LOG"
+execute_script "quickshell.sh" || {
+    echo "${ERROR:-[ERROR]} Quickshell installation failed - desktop overview requires Quickshell (qs). Check Install-Logs/." | tee -a "$LOG"
+    exit 1
+}
 
 echo "${INFO} Installing ${SKY_BLUE}xdg-desktop-portal-hyprland (screen sharing)...${RESET}" | tee -a "$LOG"
 sleep 1

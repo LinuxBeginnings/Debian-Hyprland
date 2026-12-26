@@ -123,11 +123,50 @@ pkg_available_in_target() {
     apt-cache policy quickshell 2>/dev/null | has_match -E "[[:space:]]${target}/"
 }
 
+# Return the quickshell version provided by the Debian archive itself.
+# Third-party repositories (e.g. ButterRepo) can ship a quickshell built
+# against an older Qt private ABI and shadow the Debian package with a
+# higher APT priority, which then fails dependency resolution.
+debian_archive_version() {
+    local pkg="$1"
+    apt-cache madison "$pkg" 2>/dev/null | awk -F'|' '
+        $3 ~ /debian\.org|\/debian[\/ ]/ {
+            gsub(/[[:space:]]/, "", $2); print $2; exit
+        }'
+}
+
+# Install an exact APT package spec (e.g. quickshell=0.3.2-1) and report
+# failure when the package is still not installed.
+install_package_spec() {
+    local spec="$1"
+    local pkg="${spec%%=*}"
+    if [ "${DRY_RUN:-0}" = "1" ] || [ "${DRY_RUN:-}" = "true" ]; then
+        echo -e "${INFO} DRY RUN: skipping install of ${MAGENTA}${spec}${RESET}"
+        return 0
+    fi
+    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | has_match "ok installed"; then
+        echo -e "${INFO} ${MAGENTA}${pkg}${RESET} is already installed. Skipping..."
+        return 0
+    fi
+    (
+        stdbuf -oL sudo apt install -y "$spec" 2>&1
+    ) >> "$LOG" 2>&1 &
+    local pid=$!
+    show_progress "$pid" "$pkg"
+    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | has_match "ok installed"; then
+        echo -e "\\e[1A\\e[K${OK} Package ${YELLOW}${pkg}${RESET} has been successfully installed!" | tee -a "$LOG"
+        return 0
+    fi
+    echo -e "\\e[1A\\e[K${ERROR} ${YELLOW}${spec}${RESET} failed to install. Please check the install.log. You may need to install it manually. Sorry, I have tried :(" | tee -a "$LOG"
+    return 1
+}
+
 # ------------------------------------------------------------------
 # Install the Quickshell Debian package from the right repository
 # ------------------------------------------------------------------
 install_quickshell_pkg() {
     local cand
+    local deb_ver spec
     case "$SUITE" in
     trixie)
         ensure_trixie_backports
@@ -136,9 +175,13 @@ install_quickshell_pkg() {
             install_package_target quickshell "trixie-backports"
         else
             cand="$(pkg_candidate)"
-            if [ -n "$cand" ] && [ "$cand" != "(none)" ]; then
+            deb_ver="$(debian_archive_version quickshell)"
+            if [ -n "$deb_ver" ]; then
+                note "quickshell not found in trixie-backports; installing Debian package quickshell=$deb_ver."
+                install_package_spec "quickshell=$deb_ver"
+            elif [ -n "$cand" ] && [ "$cand" != "(none)" ]; then
                 note "quickshell not found in trixie-backports; installing from default suite ($cand)."
-                install_package quickshell
+                install_package_spec "quickshell=$cand"
             else
                 echo "${ERROR} quickshell is not available in trixie-backports. Ensure the repository is enabled and run 'sudo apt update'." | tee -a "$LOG"
                 return 1
@@ -147,15 +190,27 @@ install_quickshell_pkg() {
         ;;
     *)
         cand="$(pkg_candidate)"
-        if [ -n "$cand" ] && [ "$cand" != "(none)" ]; then
+        deb_ver="$(debian_archive_version quickshell)"
+        if [ -n "$deb_ver" ]; then
+            if [ -n "$cand" ] && [ "$cand" != "$deb_ver" ]; then
+                note "APT candidate $cand is not from the Debian archive; pinning Debian package quickshell=$deb_ver."
+            fi
+            info "Installing Quickshell from Debian repositories${SUITE:+ (suite: $SUITE)}: quickshell=$deb_ver..."
+            install_package_spec "quickshell=$deb_ver"
+        elif [ -n "$cand" ] && [ "$cand" != "(none)" ]; then
             info "Installing Quickshell from standard repositories${SUITE:+ (suite: $SUITE)}..."
-            install_package quickshell
+            install_package_spec "quickshell=$cand"
         else
             echo "${ERROR} quickshell package not available in the standard repositories${SUITE:+ for suite '$SUITE'}." | tee -a "$LOG"
             return 1
         fi
         ;;
     esac
+
+    if dpkg-query -W -f='${Status}' quickshell 2>/dev/null | has_match "ok installed"; then
+        return 0
+    fi
+    return 1
 }
 
 # ------------------------------------------------------------------
@@ -211,7 +266,11 @@ if install_quickshell_pkg; then
             fi
         fi
     else
-        echo "${ERROR} Quickshell package installed but 'qs' was not found on PATH." | tee -a "$LOG"
+        if dpkg-query -W -f='${Status}' quickshell 2>/dev/null | has_match "ok installed"; then
+            echo "${ERROR} Quickshell package installed but 'qs' was not found on PATH." | tee -a "$LOG"
+        else
+            echo "${ERROR} Quickshell package is not installed; 'qs' is not available." | tee -a "$LOG"
+        fi
         exit 1
     fi
 else

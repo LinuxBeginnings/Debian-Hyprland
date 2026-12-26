@@ -137,13 +137,15 @@ fi
 # module helpers install an ERR trap and create build directories.
 has_match() { grep -c "$@" >/dev/null; }
 
-is_quickshell_outdated() {
+# Quickshell is a critical requirement: run the installer when qs is missing,
+# is a legacy /usr/local build, or is older than 0.3.1.
+quickshell_needs_install() {
   local min_ver="0.3.1"
   if [ -e /usr/local/bin/quickshell ] || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/qs-system ]; then
     return 0
   fi
   if ! command -v qs >/dev/null 2>&1; then
-    return 1
+    return 0
   fi
   local ver
   ver="$(qs --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)"
@@ -242,12 +244,14 @@ if [ "$DRY_RUN" -eq 1 ]; then
   else
     echo "  nwg-dock-hyprland: skipped (nwg-dock-hyprland already installed at $(command -v nwg-dock-hyprland))"
   fi
-  if command -v qs >/dev/null 2>&1 || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/quickshell ]; then
-    if is_quickshell_outdated; then
+  if quickshell_needs_install; then
+    if command -v qs >/dev/null 2>&1; then
       [ -n "$QUICKSHELL_SCRIPT" ] && echo "  quickshell: $QUICKSHELL_SCRIPT (outdated < 0.3.1 or legacy /usr/local build detected)"
     else
-      echo "  quickshell: skipped (already >= 0.3.1 at $(command -v qs))"
+      [ -n "$QUICKSHELL_SCRIPT" ] && echo "  quickshell: $QUICKSHELL_SCRIPT (qs not installed)"
     fi
+  else
+    echo "  quickshell: skipped (already >= 0.3.1 at $(command -v qs))"
   fi
   if ! is_xdph_installed; then
     [ -n "$XDPH_SCRIPT" ] && echo "  xdg-desktop-portal-hyprland: $XDPH_SCRIPT (not installed or missing hyprland.portal)"
@@ -363,18 +367,20 @@ else
   echo "nwg-dock-hyprland already installed ($(command -v nwg-dock-hyprland)). Skipping nwg-dock-hyprland script."
 fi
 
-if command -v qs >/dev/null 2>&1 || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/quickshell ]; then
-  if is_quickshell_outdated; then
-    if [ -n "$QUICKSHELL_SCRIPT" ]; then
-      echo
-      echo "Quickshell is outdated (< 0.3.1 or legacy /usr/local/bin build). Running quickshell script: $(basename "$QUICKSHELL_SCRIPT")"
-      bash "$QUICKSHELL_SCRIPT" 2>&1 | tee "$QUICKSHELL_LOG"
-      quickshell_status=${PIPESTATUS[0]}
-    fi
-  else
+if quickshell_needs_install; then
+  if [ -n "$QUICKSHELL_SCRIPT" ]; then
     echo
-    echo "Quickshell already up-to-date (>= 0.3.1 at $(command -v qs)). Skipping quickshell script."
+    if command -v qs >/dev/null 2>&1; then
+      echo "Quickshell is outdated (< 0.3.1 or legacy /usr/local/bin build). Running quickshell script: $(basename "$QUICKSHELL_SCRIPT")"
+    else
+      echo "Quickshell (qs) is not installed. Running quickshell script: $(basename "$QUICKSHELL_SCRIPT")"
+    fi
+    bash "$QUICKSHELL_SCRIPT" 2>&1 | tee "$QUICKSHELL_LOG"
+    quickshell_status=${PIPESTATUS[0]}
   fi
+else
+  echo
+  echo "Quickshell already up-to-date (>= 0.3.1 at $(command -v qs)). Skipping quickshell script."
 fi
 
 if ! is_xdph_installed; then
@@ -412,6 +418,7 @@ clean_swww_log="$(mktemp)"
 clean_nwg_dock_log="$(mktemp)"
 clean_xdph_log="$(mktemp)"
 clean_qt_support_log="$(mktemp)"
+clean_quickshell_log="$(mktemp)"
 clean_check_log="$(mktemp)"
 if [ -f "$DEPENDENCIES_LOG" ]; then
   strip_ansi < "$DEPENDENCIES_LOG" > "$clean_dependencies_log"
@@ -431,12 +438,15 @@ fi
 if [ -f "$QT_SUPPORT_LOG" ]; then
   strip_ansi < "$QT_SUPPORT_LOG" > "$clean_qt_support_log"
 fi
+if [ -f "$QUICKSHELL_LOG" ]; then
+  strip_ansi < "$QUICKSHELL_LOG" > "$clean_quickshell_log"
+fi
 if [ -f "$CHECK_LOG" ]; then
   strip_ansi < "$CHECK_LOG" > "$clean_check_log"
 fi
 
-mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland|.*xdph|.*hyprland-qt-support)/{print $3}' | sort -u)
-mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
+mapfile -t installed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" "$clean_quickshell_log" 2>/dev/null | awk '/\[OK\] (Package |.*nwg-dock-hyprland|.*xdph|.*hyprland-qt-support)/{print $3}' | sort -u)
+mapfile -t failed_pkgs < <(cat "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" "$clean_quickshell_log" 2>/dev/null | awk '/failed to install|Installation failed for/{print $2}' | sort -u)
 
 latest_final_log="$(ls -t "$LOG_DIR"/00_CHECK-*_installed.log 2>/dev/null | head -n 1)"
 missing_pkgs=()
@@ -450,7 +460,7 @@ if [ -n "$latest_final_log" ] && [ -f "$latest_final_log" ]; then
     | sed '/^[[:space:]]*$/d')
 fi
 
-rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" "$clean_check_log"
+rm -f "$clean_dependencies_log" "$clean_packages_log" "$clean_swww_log" "$clean_nwg_dock_log" "$clean_xdph_log" "$clean_qt_support_log" "$clean_quickshell_log" "$clean_check_log"
 
 echo
 echo "Summary"
@@ -471,13 +481,15 @@ if ! command -v nwg-dock-hyprland >/dev/null 2>&1; then
 else
   echo "nwg-dock-hyprland script: ${NWG_DOCK_SCRIPT:-none} (nwg-dock-hyprland present)"
 fi
-if command -v qs >/dev/null 2>&1 || [ -e /usr/local/bin/qs ] || [ -e /usr/local/bin/quickshell ]; then
-  if is_quickshell_outdated; then
+if quickshell_needs_install; then
+  if command -v qs >/dev/null 2>&1; then
     echo "Quickshell script: ${QUICKSHELL_SCRIPT:-none} (outdated < 0.3.1 or legacy build)"
-    echo "Quickshell exit status: $quickshell_status"
   else
-    echo "Quickshell script: ${QUICKSHELL_SCRIPT:-none} (present and >= 0.3.1)"
+    echo "Quickshell script: ${QUICKSHELL_SCRIPT:-none} (qs not installed)"
   fi
+  echo "Quickshell exit status: $quickshell_status"
+else
+  echo "Quickshell script: ${QUICKSHELL_SCRIPT:-none} (present and >= 0.3.1)"
 fi
 if ! is_xdph_installed; then
   echo "XDPH script: ${XDPH_SCRIPT:-none} (not installed or missing hyprland.portal)"
