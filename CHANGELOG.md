@@ -35,6 +35,16 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - hyprtavern failed to build after `HYPRWIRE_TAG` was reset to `v0.3.1`
+        - `hypr-tags.env` carried `HYPRWIRE_TAG=v0.3.1` and `HYPRTOOLKIT_TAG=v0.9.0`
+        - despite both tag scripts (`refresh-hypr-tags.sh`, `update-hyprland.sh`)
+        - preserving non-version branch pins, so the pin had been changed outside them
+        - hyprwire v0.3.1 lacks the `bindProtocolAsync`, `setNewClientHandler`,
+        - `setDisconnectHandler` and `setProtocolFilter` APIs that hyprtavern `main` uses,
+        - failing the compile with `class Hyprwire::IServerClient has no member named ...`
+        - restored `HYPRWIRE_TAG=main` in `hypr-tags.env`, kept `HYPRTOOLKIT_TAG=v0.9.0`
+        - (hyprtoolkit v0.9.0 provides the pkg-config module hyprtavern needs), rebuilt
+        - hyprwire, hyprwire-protocols and hyprtavern; all three report `INSTALLED`
     - hyprland failed to build when clang was upgraded mid-build
         - the build started with `clang 21.1.8-15` and built the CMake PCH, then an
         - external `apt upgrade` installed `clang 21.1.8-16` at 08:19:02; the next
