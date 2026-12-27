@@ -40,9 +40,9 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
-    - removed obsolete "ags" option from install.sh whiptail and TTY menus
+    - removed obsolete "ags" and "rog" options from install.sh whiptail and TTY menus
         - Quickshell (`qs`) is already installed by default for desktop overview
-        - removed `ags` checklist entry from interactive whiptail and TTY selection menus in `install.sh`
+        - removed `ags` and `rog` checklist entries from interactive whiptail and TTY selection menus in `install.sh`
     - outdated libglaze-dev package broke Hyprland compilation (hyprpm missing glz::generic)
         - upstream Hyprland v0.57+ (hyprpm) requires Glaze >= 7.0.0 (specifically v7.2.0 via FetchContent)
         - systems with an older vendor asset or Debian package (`libglaze-dev` 4.4.3) satisfied the root
