@@ -492,16 +492,25 @@ preflight_checks
 # If apt.llvm.org does not publish the current codename, we safely keep distro clang.
 ensure_clang_21
 
-# Install Glaze (header-only) from bundled asset if not already present
-# Hyprland's config serialization currently expects glaze >= 4.4; Debian may lag.
-# If /usr/include/glaze is missing, install our vendor .deb and fix up deps.
-if [ ! -d /usr/include/glaze ]; then
-    echo "${INFO} ${YELLOW}Glaze${RESET} not detected. Installing from assets..." | tee -a "$LOG"
-    if sudo dpkg -i assets/libglaze-dev_4.4.3-1_all.deb 2>&1 | tee -a "$LOG"; then
-        sudo apt-get install -f -y 2>&1 | tee -a "$LOG"
-        echo "${OK} ${YELLOW}libglaze-dev${RESET} installed from assets." | tee -a "$LOG"
-    else
-        echo "${WARN} Failed to install libglaze-dev from assets. You may install 'glaze' manually." | tee -a "$LOG"
+# Glaze (header-only JSON library)
+# Hyprland >= 0.54 (hyprpm) requires Glaze >= 7.0.0 (uses glz::generic).
+# Older releases like 4.4.3 fail compilation. If an outdated package or header directory
+# is present, purge it so Hyprland CMake can fetch v7.2.0 via FetchContent.
+# If a package satisfying >= 7.0.0 is available in APT (e.g. trixie-backports), install it.
+local_glaze_ver="$(dpkg-query -W -f='${Version}' libglaze-dev 2>/dev/null || true)"
+if [ -n "$local_glaze_ver" ] && dpkg --compare-versions "$local_glaze_ver" lt "7.0.0"; then
+    echo "${WARN} Outdated libglaze-dev ($local_glaze_ver < 7.0.0) detected; purging..." | tee -a "$LOG"
+    sudo apt-get purge -y libglaze-dev 2>&1 | tee -a "$LOG" || true
+    sudo rm -rf /usr/include/glaze /usr/share/glaze 2>/dev/null || true
+    local_glaze_ver=""
+fi
+if [ -z "$local_glaze_ver" ] && [ ! -d /usr/include/glaze ]; then
+    if package_available "libglaze-dev"; then
+        cand_glaze_ver="$(apt-cache policy libglaze-dev 2>/dev/null | awk '/Candidate:/ {print $2}' || true)"
+        if [ -n "$cand_glaze_ver" ] && dpkg --compare-versions "$cand_glaze_ver" ge "7.0.0"; then
+            echo "${INFO} Installing ${YELLOW}libglaze-dev${RESET} ($cand_glaze_ver) from repositories..." | tee -a "$LOG"
+            install_dep "libglaze-dev"
+        fi
     fi
 fi
 

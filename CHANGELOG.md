@@ -40,6 +40,17 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - outdated libglaze-dev package broke Hyprland compilation (hyprpm missing glz::generic)
+        - upstream Hyprland v0.57+ (hyprpm) requires Glaze >= 7.0.0 (specifically v7.2.0 via FetchContent)
+        - systems with an older vendor asset or Debian package (`libglaze-dev` 4.4.3) satisfied the root
+        - CMake `find_package(glaze QUIET)` check without a version requirement, but failed in `hyprpm`
+        - with `error: no member named 'generic' in namespace 'glz'`
+        - `install.sh` now includes `ensure_libglaze_min_version` to detect and purge installed `libglaze*`
+        - packages or header trees older than 7.0.0 during pre-cleanup and dependency checks
+        - updated `install-scripts/00-dependencies.sh` to purge outdated Glaze packages and only install
+        - repository packages if they satisfy >= 7.0.0, avoiding the legacy 4.4.3 vendor package
+        - added `-DCMAKE_DISABLE_FIND_PACKAGE_glaze=ON` to `install-scripts/hyprland.sh` to guarantee
+        - Hyprland and hyprpm always build against the tested Glaze v7.2.0 headers via FetchContent
     - quickshell failed to install on Debian forky/SID when the ButterRepo third-party repository was enabled
         - `install-scripts/quickshell.sh` ran `apt install quickshell` without a version, so APT
         - selected `0.3.2-1~butter1` from ButterRepo (priority 500) instead of Debian's `0.3.2-1` (priority 100)

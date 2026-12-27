@@ -560,6 +560,7 @@ CONFIG_FLAGS=(
     -DCMAKE_CXX_STANDARD_REQUIRED=ON
     -DCMAKE_CXX_EXTENSIONS=ON
     -DCMAKE_CXX_FLAGS="-Wno-unknown-warning-option -include ${RANGE_HDR}"
+    -DCMAKE_DISABLE_FIND_PACKAGE_glaze=ON
     "${SYSTEM_FLAGS[@]}"
 )
 if ! run_logged_command "Hyprland CMake configure" cmake -S . -B "$BUILD_DIR" "${CONFIG_FLAGS[@]}"; then

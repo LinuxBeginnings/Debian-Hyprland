@@ -491,6 +491,60 @@ ensure_libinput_min_version_from_local_debs() {
     return 1
 }
 
+ensure_libglaze_min_version() {
+    local required="7.0.0"
+    local installed_pkg=""
+    local installed_ver=""
+    local line pkg ver
+
+    # Check for any installed libglaze* packages via dpkg-query
+    while IFS= read -r line; do
+        [ -z "$line" ] && continue
+        pkg=$(echo "$line" | awk '{print $1}')
+        ver=$(echo "$line" | awk '{print $2}')
+        if [ -n "$pkg" ] && [ -n "$ver" ]; then
+            installed_pkg="$pkg"
+            installed_ver="$ver"
+            break
+        fi
+    done < <(dpkg-query -W -f='${Package} ${Version}\n' 'libglaze*' 2>/dev/null || true)
+
+    if [ -n "$installed_pkg" ]; then
+        echo "${INFO} Checking ${YELLOW}${installed_pkg}${RESET} (installed: ${installed_ver}, required: >= ${required})..." | tee -a "$LOG"
+        if dpkg --compare-versions "$installed_ver" lt "$required"; then
+            echo "${WARN} Installed ${installed_pkg} (${installed_ver}) is below required >= ${required}." | tee -a "$LOG"
+            echo "${NOTE} Outdated Glaze (< ${required}) lacks glz::generic and causes Hyprland (hyprpm) compilation failures." | tee -a "$LOG"
+            echo "${INFO} Removing outdated ${installed_pkg}..." | tee -a "$LOG"
+            sudo apt-get purge -y "$installed_pkg" 2>&1 | tee -a "$LOG" || true
+            sudo rm -rf /usr/include/glaze /usr/share/glaze 2>/dev/null || true
+            echo "${OK} Outdated ${installed_pkg} removed. Hyprland will fetch compatible Glaze via FetchContent." | tee -a "$LOG"
+            return 0
+        fi
+        echo "${OK} ${installed_pkg} version ${installed_ver} satisfies required >= ${required}." | tee -a "$LOG"
+        return 0
+    fi
+
+    # Check for untracked legacy /usr/include/glaze headers
+    if [ -d /usr/include/glaze ]; then
+        local cmake_ver_file="/usr/share/glaze/glazeConfigVersion.cmake"
+        [ ! -f "$cmake_ver_file" ] && cmake_ver_file="/usr/share/glaze/glaze-config-version.cmake"
+        local fs_ver=""
+        if [ -f "$cmake_ver_file" ]; then
+            fs_ver=$(grep -oP 'set\(PACKAGE_VERSION "\K[^"]+' "$cmake_ver_file" 2>/dev/null || true)
+        fi
+        if [ -n "$fs_ver" ] && dpkg --compare-versions "$fs_ver" lt "$required"; then
+            echo "${WARN} Detected legacy Glaze headers in /usr/include/glaze (version ${fs_ver} < ${required})." | tee -a "$LOG"
+            echo "${INFO} Removing outdated /usr/include/glaze to prevent Hyprland compilation conflicts..." | tee -a "$LOG"
+            sudo rm -rf /usr/include/glaze /usr/share/glaze 2>/dev/null || true
+            echo "${OK} Outdated Glaze directory removed." | tee -a "$LOG"
+            return 0
+        fi
+    fi
+
+    echo "${INFO} libglaze* is not installed; Hyprland will automatically retrieve compatible Glaze (v7.2.0) via CMake FetchContent." | tee -a "$LOG"
+    return 0
+}
+
 # Warning: End of Life Support
 printf "\n%.0s" {1..2}
 print_color $YELLOW "
@@ -859,6 +913,7 @@ remove_source_hyprland_artifacts() {
 clean_existing_hyprland() {
     purge_deb_hyprland_packages
     remove_source_hyprland_artifacts
+    ensure_libglaze_min_version
 }
 
 # Welcome / proceed (TTY or whiptail)
@@ -1322,6 +1377,7 @@ else
         echo "${ERROR:-[ERROR]} libinput requirement setup failed" | tee -a "$LOG"
         exit 1
     }
+    ensure_libglaze_min_version
 
     echo "${INFO} Installing ${SKY_BLUE}necessary fonts...${RESET}" | tee -a "$LOG"
     sleep 1
