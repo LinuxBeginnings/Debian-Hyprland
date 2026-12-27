@@ -1227,12 +1227,11 @@ if ! check_services_running; then
     )
 fi
 
-# Add the remaining static options (Quickshell and XDPH now installed by default; removed from menu)
+# Add the remaining static options (Quickshell, XDPH installed by default; AGS removed)
 options_command+=(
     "gtk_themes" "Install GTK themes (required for Dark/Light function)" "$gtk_themes"
     "bluetooth" "Do you want script to configure Bluetooth?" "$bluetooth"
     "thunar" "Do you want Thunar file manager to be installed?" "$thunar"
-    "ags" "Install AGS v1 for Desktop-Like Overview" "$ags"
     "zsh" "Install zsh shell with Oh-My-Zsh?" "$zsh"
     "pokemon" "Add Pokemon color scripts to your terminal?" "$pokemon"
     "rog" "Are you installing on Asus ROG laptops?" "$rog"
@@ -1246,7 +1245,7 @@ if [ "$TTY_MODE" -eq 1 ]; then
     if [ "$nvidia_detected" == "true" ]; then available_opts+=(nvidia); fi
     if [ "$input_group_detected" == "true" ]; then available_opts+=(input_group); fi
     if ! check_services_running; then available_opts+=(sddm sddm_theme); fi
-    available_opts+=(gtk_themes bluetooth thunar ags zsh pokemon rog dots)
+    available_opts+=(gtk_themes bluetooth thunar zsh pokemon rog dots)
 
     while true; do
         echo "Available options (space-separated):"
