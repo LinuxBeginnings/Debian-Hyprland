@@ -40,6 +40,14 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - input group and GTK themes enabled by default and removed from options menu and presets
+        - GTK themes (`gtk_themes.sh`) and input group setup (`InputGroup.sh`) are now executed unconditionally in the default desktop stack
+        - removed `gtk_themes` and `input_group` from whiptail and TTY checklist menus and from `preset.sh`
+        - updated input group whiptail dialog message to "Adding you to input group for waybar features"
+        - cleaned up remaining `ags`, `rog`, `gtk_themes`, and `input_group` defaults, preset entries, and `case "$option" in` execution handlers in `install.sh`
+    - `install-scripts/quickshell.sh` ignored NOPASSWD sudoers rules causing timeout
+        - running `sudo -v` unconditionally prompted for password on setups with NOPASSWD rules when non-interactive
+        - now tests `sudo -n true` and `sudo -n apt-get --version` non-interactively before invoking `sudo -v`, and only prompts when an interactive terminal is available
     - removed obsolete "ags" and "rog" options from install.sh whiptail and TTY menus
         - Quickshell (`qs`) is already installed by default for desktop overview
         - removed `ags` and `rog` checklist entries from interactive whiptail and TTY selection menus in `install.sh`

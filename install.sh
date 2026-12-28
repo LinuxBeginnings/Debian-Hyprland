@@ -1125,17 +1125,13 @@ fi
 
 #################
 ## Default values for the options (will be overwritten by preset file if available)
-gtk_themes="OFF"
 bluetooth="OFF"
 thunar="OFF"
-ags="OFF"
 sddm="OFF"
 sddm_theme="OFF"
 zsh="OFF"
 pokemon="OFF"
-rog="OFF"
 dots="OFF"
-input_group="OFF"
 nvidia="OFF"
 
 # Function to load preset file
@@ -1205,18 +1201,9 @@ if [ "$nvidia_detected" == "true" ]; then
     )
 fi
 
-# Check if user is already in the 'input' group
-input_group_detected=false
+# Inform user if not in input group (required for Waybar features)
 if ! groups "$(whoami)" | has_match '\binput\b'; then
-    input_group_detected=true
-    whiptail --title "Input Group" --msgbox "You are not currently in the input group.\n\nAdding you to the input group might be necessary for the Waybar keyboard-state functionality." 12 60
-fi
-
-# Add 'input_group' option if user is not in input group
-if [ "$input_group_detected" == "true" ]; then
-    options_command+=(
-        "input_group" "Add your USER to input group for some waybar functionality?" "OFF"
-    )
+    whiptail --title "Input Group" --msgbox "Adding you to input group for waybar features" 10 60
 fi
 
 # Conditionally add SDDM and SDDM theme options if no active login manager is found
@@ -1227,9 +1214,8 @@ if ! check_services_running; then
     )
 fi
 
-# Add the remaining static options (Quickshell, XDPH installed by default; AGS and ROG removed)
+# Add the remaining static options (Quickshell, XDPH, GTK themes installed by default; AGS and ROG removed)
 options_command+=(
-    "gtk_themes" "Install GTK themes (required for Dark/Light function)" "$gtk_themes"
     "bluetooth" "Do you want script to configure Bluetooth?" "$bluetooth"
     "thunar" "Do you want Thunar file manager to be installed?" "$thunar"
     "zsh" "Install zsh shell with Oh-My-Zsh?" "$zsh"
@@ -1242,9 +1228,8 @@ if [ "$TTY_MODE" -eq 1 ]; then
     # Build a simple list of available keys
     available_opts=()
     if [ "$nvidia_detected" == "true" ]; then available_opts+=(nvidia); fi
-    if [ "$input_group_detected" == "true" ]; then available_opts+=(input_group); fi
     if ! check_services_running; then available_opts+=(sddm sddm_theme); fi
-    available_opts+=(gtk_themes bluetooth thunar zsh pokemon dots)
+    available_opts+=(bluetooth thunar zsh pokemon dots)
 
     while true; do
         echo "Available options (space-separated):"
@@ -1508,6 +1493,14 @@ execute_script "waybar.sh" || {
 }
 
 sleep 1
+echo "${INFO} Adding user into ${SKY_BLUE}input group...${RESET}" | tee -a "$LOG"
+execute_script "InputGroup.sh"
+
+sleep 1
+echo "${INFO} Installing ${SKY_BLUE}GTK themes...${RESET}" | tee -a "$LOG"
+execute_script "gtk_themes.sh"
+
+sleep 1
 # Clean up the selected options (remove quotes and trim spaces)
 selected_options=$(echo "$selected_options" | tr -d '"' | tr -s ' ')
 
@@ -1562,18 +1555,6 @@ for option in "${options[@]}"; do
         echo "${INFO} Using NVIDIA mode: ${YELLOW}${nv_mode}${RESET}" | tee -a "$LOG"
         execute_script "nvidia.sh" --mode="${nv_mode}"
         ;;
-    gtk_themes)
-        echo "${INFO} Installing ${SKY_BLUE}GTK themes...${RESET}" | tee -a "$LOG"
-        execute_script "gtk_themes.sh"
-        ;;
-    input_group)
-        echo "${INFO} Adding user into ${SKY_BLUE}input group...${RESET}" | tee -a "$LOG"
-        execute_script "InputGroup.sh"
-        ;;
-    ags)
-        echo "${INFO} Installing ${SKY_BLUE}AGS v1 for Desktop Overview...${RESET}" | tee -a "$LOG"
-        execute_script "ags.sh"
-        ;;
     bluetooth)
         echo "${INFO} Configuring ${SKY_BLUE}Bluetooth...${RESET}" | tee -a "$LOG"
         execute_script "bluetooth.sh"
@@ -1594,10 +1575,6 @@ for option in "${options[@]}"; do
     pokemon)
         echo "${INFO} Adding ${SKY_BLUE}Pokemon color scripts to terminal...${RESET}" | tee -a "$LOG"
         execute_script "zsh_pokemon.sh"
-        ;;
-    rog)
-        echo "${INFO} Installing ${SKY_BLUE}ROG laptop packages...${RESET}" | tee -a "$LOG"
-        execute_script "rog.sh"
         ;;
     dots)
         echo "${INFO} Installing pre-configured ${SKY_BLUE}KooL Hyprland dotfiles...${RESET}" | tee -a "$LOG"

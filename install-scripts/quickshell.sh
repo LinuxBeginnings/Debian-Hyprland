@@ -34,9 +34,16 @@ fi
 mkdir -p "$PARENT_DIR/Install-Logs"
 LOG="$PARENT_DIR/Install-Logs/install-$(date +%d-%H%M%S)_quickshell.log"
 
-# Refresh sudo credentials once (install_package uses sudo internally)
+# Refresh sudo credentials only when a password is really needed. `sudo -v`
+# prompts for a password unless every rule for the user is NOPASSWD (the
+# default %sudo rule is not), even when the commands below are NOPASSWD.
+# Try sudo non-interactively first so NOPASSWD setups never stop for a prompt.
 if command -v sudo >/dev/null 2>&1; then
-    sudo -v 2>/dev/null || sudo -v
+    if ! sudo -n true 2>/dev/null && ! sudo -n apt-get --version >/dev/null 2>&1; then
+        if [ -t 0 ] || [ -r /dev/tty ]; then
+            sudo -v 2>/dev/null || true
+        fi
+    fi
 fi
 
 note() { echo -e "${NOTE} $*" | tee -a "$LOG"; }
