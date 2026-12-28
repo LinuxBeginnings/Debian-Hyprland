@@ -40,6 +40,11 @@
     - verified `hyprscreenshot` release v0.1.0 builds successfully against `hyprtoolkit` v0.8.0
 
 - Fixed:
+    - swww.sh clones with --depth 1, retries up to 3 times from Codeberg, and falls back to GitHub mirror
+        - Codeberg can time out or return server errors on full git clones
+        - swww.sh now uses HTTP/1.1 and shallow clone with 3 retries, cleaning partial directories between attempts
+        - falls back to https://github.com/LinuxBeginnings/awww.git if Codeberg remains unreachable
+        - when updating an existing checkout, a failed git pull warns and continues building existing source instead of aborting
     - input group and GTK themes enabled by default and removed from options menu and presets
         - GTK themes (`gtk_themes.sh`) and input group setup (`InputGroup.sh`) are now executed unconditionally in the default desktop stack
         - removed `gtk_themes` and `input_group` from whiptail and TTY checklist menus and from `preset.sh`
