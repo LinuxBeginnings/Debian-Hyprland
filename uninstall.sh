@@ -234,6 +234,20 @@ remove_source_component() {
                     sudo rm -rf "$f" && removed=1
                 fi
             done ;;
+        witty)
+            if [ -f /usr/local/bin/witty ]; then
+                echo "  Removing source artifact: /usr/local/bin/witty"
+                sudo rm -f /usr/local/bin/witty && removed=1
+                sudo rm -f /usr/local/lib/libwitty-vt.so* 2>/dev/null || true
+                sudo rm -rf /usr/local/include/witty 2>/dev/null || true
+                sudo rm -rf /usr/local/share/witty 2>/dev/null || true
+                sudo rm -f /usr/local/share/applications/com.witty_terminal.witty.desktop 2>/dev/null || true
+                sudo rm -f /usr/local/share/metainfo/com.witty_terminal.witty.metainfo.xml 2>/dev/null || true
+                sudo rm -f /usr/local/share/bash-completion/completions/witty.bash 2>/dev/null || true
+                sudo rm -f /usr/local/share/fish/vendor_completions.d/witty.fish 2>/dev/null || true
+                sudo rm -f /usr/local/share/zsh/site-functions/_witty 2>/dev/null || true
+                sudo ldconfig 2>/dev/null || true
+            fi ;;
     esac
     return $((1 - removed))
 }
@@ -359,6 +373,7 @@ remove_source_builds() {
         /usr/local/bin/ags
         /usr/local/bin/rofi
         /usr/local/bin/wallust
+        /usr/local/bin/witty
         /usr/bin/awww
         /usr/bin/awww-daemon
         /usr/local/bin/awww
@@ -367,6 +382,8 @@ remove_source_builds() {
         /usr/local/bin/swww-daemon
         /usr/local/bin/waybar
         /usr/local/bin/wlogout
+        /usr/local/bin/witty
+        /usr/local/share/witty
         /usr/local/share/wayland-sessions/hyprland.desktop
         /usr/local/share/hyprland
         /usr/local/share/zsh/site-functions/_hyprctl
@@ -466,6 +483,7 @@ _pkg_base=(
     "tumbler"                     "Thumbnail Service"
     "wallust"                     "color palette generator"
     "waybar"                      "wayland bar"
+    "witty"                       "witty-terminal"
     "wl-clipboard"                "clipboard manager"
     "wlogout"                     "logout menu"
     "xdg-desktop-portal-hyprland" "hyprland file picker"
@@ -503,6 +521,7 @@ directories=(
     "Thunar" "Thunar file manager configuration" "off"
     "wallust" "wallust (color pallete) configuration" "off"
     "waybar" "waybar configuration" "off"
+    "witty" "witty terminal configuration" "off"
     "wlogout" "wlogout (logout menu) configuration" "off"    
 )
 

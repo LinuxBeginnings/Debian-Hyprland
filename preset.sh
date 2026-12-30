@@ -19,6 +19,9 @@ bluetooth="ON"
 ###-Do you want to install Thunar file manager?
 thunar="ON"
 
+###-Install witty terminal?
+witty="OFF"
+
 ###-Install & configure SDDM log-in Manager
 sddm="ON"
 ### install and download SDDM themes

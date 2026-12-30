@@ -1133,6 +1133,7 @@ zsh="OFF"
 pokemon="OFF"
 dots="OFF"
 nvidia="OFF"
+witty="OFF"
 
 # Function to load preset file
 load_preset() {
@@ -1147,6 +1148,9 @@ load_preset() {
 # Check if --preset argument is passed (order-independent)
 if [ -n "${PRESET_FILE:-}" ]; then
     load_preset "$PRESET_FILE"
+    if [ -n "${witty_terminal:-}" ]; then
+        witty="$witty_terminal"
+    fi
 fi
 
 # List of services to check for active login managers
@@ -1218,6 +1222,7 @@ fi
 options_command+=(
     "bluetooth" "Do you want script to configure Bluetooth?" "$bluetooth"
     "thunar" "Do you want Thunar file manager to be installed?" "$thunar"
+    "witty" "Install witty terminal?" "$witty"
     "zsh" "Install zsh shell with Oh-My-Zsh?" "$zsh"
     "pokemon" "Add Pokemon color scripts to your terminal?" "$pokemon"
     "dots" "Download and install pre-configured KooL Hyprland dotfiles?" "$dots"
@@ -1229,7 +1234,7 @@ if [ "$TTY_MODE" -eq 1 ]; then
     available_opts=()
     if [ "$nvidia_detected" == "true" ]; then available_opts+=(nvidia); fi
     if ! check_services_running; then available_opts+=(sddm sddm_theme); fi
-    available_opts+=(bluetooth thunar zsh pokemon dots)
+    available_opts+=(bluetooth thunar witty zsh pokemon dots)
 
     while true; do
         echo "Available options (space-separated):"
@@ -1563,6 +1568,13 @@ for option in "${options[@]}"; do
         echo "${INFO} Installing ${SKY_BLUE}Thunar file manager...${RESET}" | tee -a "$LOG"
         execute_script "thunar.sh"
         execute_script "thunar_default.sh"
+        ;;
+    witty|witty-terminal)
+        echo "${INFO} Installing ${SKY_BLUE}witty terminal...${RESET}" | tee -a "$LOG"
+        execute_script "install-witty-terminal.sh"
+        ;;
+    terminal)
+        # Ignored if user entered "witty terminal" in TTY mode
         ;;
     sddm_theme)
         echo "${INFO} Downloading & Installing ${SKY_BLUE}Additional SDDM theme...${RESET}" | tee -a "$LOG"

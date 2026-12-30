@@ -4,6 +4,12 @@
 ## Dec 2026
 
 - Added:
+    - Witty terminal installation, dependency update tracking, and installer menu option
+        - added `install-scripts/install-witty-terminal.sh` to fetch and install current version from https://github.com/witty-terminal/witty GitHub releases (x86_64 and aarch64)
+        - added CLI options `-h/--help`, `-i/--install`, `-u/--update`, `-r/--remove`, and `-s/--status` to `install-witty-terminal.sh`
+        - updated `install-scripts/update-deps.sh` to check for newer releases and update Witty terminal if currently installed
+        - added "witty" ("Install witty terminal?") option to interactive whiptail and TTY checklist menus in `install.sh` and preset configuration in `preset.sh`
+        - added Witty terminal removal support in `uninstall.sh`
     - Quickshell (`qs`) is now a critical requirement across the installer, dependency checks and `update-deps.sh`
         - `install.sh` now stops with an error when `install-scripts/quickshell.sh` fails instead of warning and falling back to AGS
         - `install-scripts/00-dependencies.sh` preflight now reports whether the `quickshell` package is available in APT
