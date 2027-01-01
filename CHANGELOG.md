@@ -4,6 +4,12 @@
 ## Jan 2027
 
 - Added:
+    - ButterRepo repository management script
+        - added `install-scripts/butterrepo.sh` to configure and manage the Debian ButterRepo community APT repository (https://apt.justaguy.dev)
+        - supported CLI options: `-h/--help`, `-i/--install`, `-s/--status`, `-u/--uninstall`, `-m/--migrate`, and `-d/--dry-run`
+        - incorporated migration check from `migrate.sh` to automatically detect legacy Codeberg address (`https://justaguylinux.codeberg.page/butterrepo`) and migrate it to canonical address (`https://apt.justaguy.dev`)
+        - added cleanup of deprecated `helium-deb-repo` and `zen-deb-repo` sources and keyrings
+        - installs verified GPG signing key to `/usr/share/keyrings/butterrepo.gpg` and creates `/etc/apt/sources.list.d/butterrepo.list`
     - Foot terminal and foot-themes packages
         - added `foot` and `foot-themes` to `hypr_package` in `install-scripts/01-hypr-pkgs.sh`
         - added foot terminal and foot-themes verification and automatic installation to `install-scripts/update-deps.sh`
