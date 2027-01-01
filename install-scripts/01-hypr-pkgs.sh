@@ -36,6 +36,8 @@ hypr_package=(
     ripgrep
     zoxide
     kitty
+    foot
+    foot-themes
     luciole       # Noctalia file manager (from the Noctalia trixie APT repo)
     nano
     pavucontrol

@@ -267,6 +267,11 @@ is_lua_installed() {
   return 1
 }
 
+is_foot_installed() {
+  command -v foot >/dev/null 2>&1 && \
+    dpkg-query -W -f='${Status}' "foot-themes" 2>/dev/null | has_match "install ok installed"
+}
+
 ensure_lua() {
   if is_lua_installed; then
     return 0
@@ -338,6 +343,11 @@ if [ "$DRY_RUN" -eq 1 ]; then
       echo "  lua: skipped (Lua 5.4 already installed)"
     fi
   fi
+  if ! is_foot_installed; then
+    echo "  foot terminal / themes: not installed (will install foot foot-themes)"
+  else
+    echo "  foot terminal / themes: skipped (already installed at $(command -v foot))"
+  fi
   if is_witty_installed; then
     local_witty_ver="$(get_witty_installed_version)"
     latest_witty_ver="$(get_witty_latest_version)"
@@ -401,6 +411,15 @@ if ! command -v qalculate-gtk >/dev/null 2>&1; then
   echo "qalculate-gtk not found. Installing it for the SUPER ALT C calculator keybind."
   if ! sudo apt-get install -y qalculate-gtk 2>&1 | tee -a "$PACKAGES_LOG"; then
     echo "qalculate-gtk install failed; the SUPER ALT C calculator keybind will not work."
+  fi
+fi
+
+# Ensure foot terminal and foot-themes are installed
+if ! is_foot_installed; then
+  echo
+  echo "foot or foot-themes not found. Installing foot and foot-themes..."
+  if ! sudo apt-get install -y foot foot-themes 2>&1 | tee -a "$PACKAGES_LOG"; then
+    echo "foot / foot-themes install failed."
   fi
 fi
 
@@ -617,6 +636,11 @@ elif dpkg-query -W -f='${Status}' "lua5.4" 2>/dev/null | has_match "install ok i
   echo "Lua: present (Lua 5.4)"
 else
   echo "Lua: missing"
+fi
+if is_foot_installed; then
+  echo "Foot terminal & themes: present"
+else
+  echo "Foot terminal & themes: missing"
 fi
 echo "Final check script: ${CHECK_SCRIPT:-none}"
 echo "Dependencies exit status: $dependencies_status"
